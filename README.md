@@ -1,4 +1,4 @@
-# Warframe Market Assistant • 15.7.2
+# Warframe Market Assistant • 15.7.3
 
 [Télécharger le ZIP complet](https://github.com/leteddy1998-source/Warframe/archive/refs/heads/main.zip)
 
@@ -11,9 +11,9 @@ Internet est nécessaire à chaque démarrage. WMA vérifie le catalogue signé,
 Dans Téléchargements et Maintenance, cocher les composants à installer pour estimer le volume à télécharger et l’espace restant. Les boutons d’installation restent indépendants. Les modules communs sont dédupliqués. Voir [les hypothèses](DEMARRAGE.md).
 
 Projet indépendant. Le rendu Windows et les superpositions en jeu restent à vérifier.
-SHA-256 du programme assemblé en 15.7.2
+SHA-256 du programme assemblé en 15.7.3
 
-4fd3e72e323dc1a7c02f2c2c63fdc39aaad1c136bb3fc6a8d66781a9ff448e3e
+165ffa2a5efb81bdf73be5b9bf62bac6011d658bdf12eb608eefecb6be244e43
 
 ## Nouveautés 15.4
 Avant ouverture de la fenêtre principale, WMA teste le stockage et initialise ou contrôle la base de l’historique. Une erreur bloque l’ouverture. Python avec Tkinter doit être installé au préalable.
@@ -35,3 +35,6 @@ Les téléchargements Overwolf et AlecaFrame compressés en gzip sont décompres
 
 ## WMA 15.7.2
 Vision utilise RapidOCR 3 pour Python 3.13 et 3.14. Les dépendances de DirectML sont complétées et les erreurs pip sont détaillées. La résolution des paquets a été testée pour Windows x64. La reconnaissance et le GPU restent à vérifier sur la machine cible.
+
+## WMA 15.7.3
+Sous Python 3.15 Windows AMD64, l’installation de Vision télécharge Python 3.14.11 embarqué depuis python.org et vérifie son empreinte SHA-256. Seul Vision utilise cette copie privée. Dans Maintenance, coche Vision ONNX et DirectML puis clique sur Installer et continuer. Active les modules après installation. Résolution des dépendances testée pour Windows x64, exécution Windows à confirmer.

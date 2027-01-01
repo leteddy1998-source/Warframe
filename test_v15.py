@@ -8,6 +8,28 @@ tmp=tempfile.TemporaryDirectory(dir=qa.HERE)
 os.environ['LOCALAPPDATA']=tmp.name
 M=qa.load_app()
 class V15(unittest.TestCase):
+    def test_py315_target(self):
+        with patch.object(M,'os',NS(name='nt')),patch.object(M.sys,'version_info',(3,15,3)),patch.object(M.platform,'machine',return_value='AMD64'):
+            self.assertTrue(M.private160())
+            self.assertEqual(M.target160('cryptography'),[])
+            for package in ('onnxruntime-directml','rapidocr-onnxruntime==1.4.4'):
+                target=M.target160(package)
+                self.assertIn('cp314',target);self.assertIn('win_amd64',target)
+    def test_py314_unchanged(self):
+        with patch.object(M.sys,'version_info',(3,14,11)):
+            self.assertFalse(M.private160())
+            self.assertEqual(M.executable160(),M.python15())
+    def test_corrupt_python(self):
+        with self.assertRaises(ValueError):M.unpack160(b'incomplete',Path(tmp.name)/'bad')
+    def test_private_vision_install(self):
+        with tempfile.TemporaryDirectory(dir=tmp.name) as td,patch.object(M,'dir15',return_value=Path(td)),patch.object(M,'private160',return_value=True),patch.object(M.sys,'version_info',(3,15,3)),patch.object(M,'prepare160') as prep,patch.object(M.subprocess,'run',return_value=NS(returncode=0)) as run:
+            M.install15('rapidocr-onnxruntime==1.4.4')
+            prep.assert_called_once()
+            cmd=run.call_args.args[0]
+            self.assertIn('cp314',cmd);self.assertIn('onnxruntime',cmd)
+            self.assertNotEqual(M.executable160(),M.python15())
+            self.assertFalse(M.installed15())
+            self.assertEqual(M.dml15().parent,M.vision159())
     def test_versions159(self):
         for v in (12,13,14):
             with patch.object(M.sys,'version_info',(3,v)):
@@ -235,8 +257,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.7.2 test"""\nx=1\n'
-        new=old.replace(b'15.7.2',b'15.7.3')
+        old=b'"""Warframe Market Assistant 15.7.3 test"""\nx=1\n'
+        new=old.replace(b'15.7.3',b'15.7.4')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -292,8 +314,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 15.7.2 test"""\nx=1\n'
-        new=old.replace(b'15.7.2',b'15.7.3')
+        old=b'"""Warframe Market Assistant 15.7.3 test"""\nx=1\n'
+        new=old.replace(b'15.7.3',b'15.7.4')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -469,10 +491,10 @@ class RapidOCR:
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.7.2 test"""\nx=1\n'
-        new=old.replace(b'15.7.2',b'15.7.3')
+        old=b'"""Warframe Market Assistant 15.7.3 test"""\nx=1\n'
+        new=old.replace(b'15.7.3',b'15.7.4')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.7.3'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'15.7.4'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)
