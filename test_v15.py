@@ -8,6 +8,28 @@ tmp=tempfile.TemporaryDirectory(dir=qa.HERE)
 os.environ['LOCALAPPDATA']=tmp.name
 M=qa.load_app()
 class V15(unittest.TestCase):
+    def test_cpu_limits(self):
+        p=M.performance_profile()
+        self.assertIn(p.inter*p.intra,(1,2))
+        with patch.object(M,'logical_cpu_count',return_value=16),patch.object(M,'physical_cpu_count',return_value=8):
+            self.assertLessEqual(M.turbo_profile(NS(mode='Auto',playing=True)),2)
+            self.assertEqual(M._thread_budget('Auto',False,True),1)
+    def test_index_reuse(self):
+        with tempfile.TemporaryDirectory(dir=tmp.name) as home:
+            q=NS(home=Path(home),shutdown=threading.Event(),busy_answer=False)
+            rows=[('Nova','Atlas','A')]
+            with patch.object(M,'q_knowledge_rows',return_value=rows):
+                def build():
+                    M.q_build_knowledge(q,{'records':{}})
+                    with M.contextlib.closing(sqlite3.connect(Path(home)/'atlas_knowledge.sqlite')) as db:
+                        return db.execute('SELECT body FROM knowledge').fetchall()
+                self.assertEqual(build(),[('A',)])
+                p=Path(home)/'atlas_knowledge.sqlite'
+                stamp=p.stat().st_mtime_ns
+                self.assertEqual(build(),[('A',)])
+                self.assertEqual(stamp,p.stat().st_mtime_ns)
+                rows[0]=('Nova','Atlas','B')
+                self.assertEqual(build(),[('B',)])
     def test_cache(self):
         api=Mock();api.item_offers.return_value=[{'price':11}]
         item={'slug':'a'}
@@ -72,8 +94,8 @@ class V15(unittest.TestCase):
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.4.0 test"""\nx=1\n'
-        new=old.replace(b'15.4.0',b'15.4.1')
+        old=b'"""Warframe Market Assistant 15.5.0 test"""\nx=1\n'
+        new=old.replace(b'15.5.0',b'15.5.1')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -129,8 +151,8 @@ class V15(unittest.TestCase):
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 15.4.0 test"""\nx=1\n'
-        new=old.replace(b'15.4.0',b'15.4.1')
+        old=b'"""Warframe Market Assistant 15.5.0 test"""\nx=1\n'
+        new=old.replace(b'15.5.0',b'15.5.1')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -305,10 +327,10 @@ class V15(unittest.TestCase):
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.4.0 test"""\nx=1\n'
-        new=old.replace(b'15.4.0',b'15.4.1')
+        old=b'"""Warframe Market Assistant 15.5.0 test"""\nx=1\n'
+        new=old.replace(b'15.5.0',b'15.5.1')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.4.1'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'15.5.1'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)
