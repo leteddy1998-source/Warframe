@@ -8,6 +8,128 @@ tmp=tempfile.TemporaryDirectory(dir=qa.HERE)
 os.environ['LOCALAPPDATA']=tmp.name
 M=qa.load_app()
 class V15(unittest.TestCase):
+    def test_v16_restore(self):
+        with tempfile.TemporaryDirectory(dir=tmp.name) as td,patch.object(M,'history_path',return_value=Path(td)/'transactions.db'):
+            a=Mock(page='Accueil',running=False,stock_page=None)
+            v=a.vision=Mock(key=Mock(return_value='alice'),busy=False,revision167=0,path=Path(td)/'Lumen_Vision12.sqlite')
+            f=a.fusion=M.Fusion122.__new__(M.Fusion122);f.v=v;f.a=a;f.generation=0;f.reload()
+            with sqlite3.connect(v.path) as db:db.execute('CREATE TABLE stock12(owner TEXT PRIMARY KEY,stamp REAL,items TEXT)')
+            db.close();f.accepted={'a':[3,120]};self.assertTrue(f.save());M.backup16('v16-a')
+            f.accepted={'a':[1,121]};f.save();a.stock_page=Mock()
+            with patch.object(M.filedialog,'askopenfilename',return_value=str(Path(td)/'Sauvegardes/v16-a-Lumen_Vision12.sqlite')),patch.object(M.messagebox,'askyesno',return_value=True):
+                M.rollback16(a)
+            self.assertEqual(M.savedhint16(f,'a'),3)
+            self.assertEqual(f.seen['a'][0],0)
+            self.assertIsNone(f.available('a'))
+    def test_v16_badge_fallback(self):
+        rows=[dict(text='Forma',x=50,y=250,boxes=[[50,250,90,20]])]
+        with patch.object(M,'image165',side_effect=[({'a':5},'ok'),({'a':5},'ok'),({},'erreur')]):
+            result=M.batch16(['x','y','z'],{},None,'owner',lambda:False)
+        self.assertEqual(result[0],{'a':5})
+        self.assertIn('1 non lue',result[1])
+    def test_v16_relic(self):
+        with tempfile.TemporaryDirectory(dir=tmp.name) as td:
+            a=NS(atlas_preferences=NS(path=Path(td)/'local.db'),fusion=NS(profile='pc',seen={},accepted={'a':[1,100]}),vision=NS(alias={'alpha':'a','beta':'b'},key=lambda:'pc',counts={},cached={}))
+            M.nx_store(a.atlas_preferences.path,'put','web:relic-LithA1',dict(rewards=dict(Intact=[dict(itemName='Alpha',chance=40),dict(itemName='Beta',chance=60)])))
+            self.assertIn('60.0 %',M.warmrelic16(a,[('lith_a1_relic','Relique','')])[0][2])
+    def test_v16_columns(self):
+        with tempfile.TemporaryDirectory(dir=tmp.name) as td,patch.object(M,'history_path',return_value=Path(td)/'transactions.db'),patch.object(M.tk,'Menu') as menu,patch.object(M.tk,'BooleanVar'):
+            p=Mock();p.t={'columns':('Objet','Libre','Prix moyen')}
+            from unittest.mock import MagicMock
+            p.t=MagicMock();p.t.__getitem__.return_value=('Objet','Libre','Prix moyen')
+            M.stockmenu16(p)
+            menu.return_value.add_checkbutton.call_args_list[0].kwargs['command']()
+            p.t.configure.assert_called_with(displaycolumns=['Objet','Prix moyen'])
+            M.stockmenu16(p)
+            p.t.configure.assert_called_with(displaycolumns=['Objet','Prix moyen'])
+    def test_v16_ideas(self):
+        plan,total=M.plan16([('a',2,100),('b',10,75)],490)
+        self.assertEqual((plan,total),([('a',2,100),('b',4,75)],500))
+        self.assertEqual(M.plan16([],500),([],0))
+    def test_v16_route(self):
+        for text,kind in [('Que vendre pour obtenir 500 PL ?','Objectif'),('Combien vaut mon stock ?','Valeur'),('Quelles annonces sont trop chères ?','Annonces'),('Quelles reliques ouvrir ?','Reliques'),('Où trouver Nova ?','')]:
+            self.assertEqual(M.route16(text),kind)
+    def test_v16_cardvote(self):
+        a=(50,15,'a');b=(180,15,'b');c=(51,15,'c')
+        self.assertEqual(M.cardvote16([[a,b],[c,b],[a]])[0],['a','b'])
+        self.assertEqual(M.cardvote16([[a,b],[c,b]])[0],['b'])
+    def test_v16_overlap(self):
+        result,images,n=M.merge16([({'a':2,'b':4,'d':1},{}),({'a':2,'b':5,'c':1,'d':7},{'implicit':{'c'}})])
+        self.assertEqual(result,{'a':2,'b':0,'c':1,'d':0})
+        self.assertEqual(n,3)
+        self.assertEqual(M.merge16([({'x':1},{'implicit':{'x'}}),({'x':6},{})])[0],{'x':6})
+    def test_v16_icon(self):
+        from PIL import Image,ImageDraw
+        img=Image.new('L',(620,380));draw=ImageDraw.Draw(img)
+        for i in range(10):draw.line([(85+i*12,155),(180-i*5,238)],fill=220,width=5)
+        sig=M.tiles16(img,[('a',100,270,100,20)])['a']
+        self.assertEqual(M.match16(sig,{sig:'a'}),'a')
+        self.assertIsNone(M.match16(sig,{sig:'a',format(int(sig,16)^1,'064x'):'b'}))
+        b=io.BytesIO();img.save(b,format='PNG')
+        self.assertEqual(M.badgepass16(b.getvalue(),[('a',100,270,100,20),('b',330,270,100,20)],lambda data:[dict(x=20,y=20,text='12',confidence=.98),dict(x=206,y=20,text='17',confidence=.5)]),{'a':12})
+    def test_v16_backup(self):
+        with tempfile.TemporaryDirectory(dir=tmp.name) as td,patch.object(M,'history_path',return_value=Path(td)/'transactions.db'):
+            with sqlite3.connect(M.history_path()) as db:db.execute('create table ok(n)');db.execute('insert into ok values (123)')
+            db.close();M.backup16('v16-test')
+            with sqlite3.connect(Path(td)/'Sauvegardes/v16-test-transactions.db') as db:self.assertEqual(db.execute('select * from ok').fetchone(),(123,))
+            db.close()
+    def test_v16_revision(self):
+        with tempfile.TemporaryDirectory(dir=tmp.name) as td:
+            a=Mock(stock_page=None);v=Mock(path=Path(td)/'stock.db',busy=False,counts={},cached={},revision167=0,w=None)
+            v.key.return_value='Alice'
+            f=M.Fusion122.__new__(M.Fusion122);f.a=a;f.v=v;f.generation=0;f.reload()
+            with sqlite3.connect(v.path) as db:db.execute('CREATE TABLE stock12(owner,stamp,items)')
+            db.close()
+            f.accepted={'a':[3,120]};f.save()
+            M.remember16(f,['a','b'],'Lot')
+            f.accepted={'a':[1,121],'b':[4,121]};f.save()
+            self.assertIn('Lot',M.undo16(f))
+            M.undo16(f,True);f.reload();self.assertEqual(f.accepted,{'a':[3,120]})
+            M.remember16(f,['a'],'Test')
+            with sqlite3.connect(v.path) as db:db.execute('insert into sold173 values(?,?)',('Alice','tx1'))
+            db.close()
+            with self.assertRaises(ValueError):M.undo16(f,True)
+            v.key.return_value='Bob';f.reload()
+            with self.assertRaises(ValueError):M.undo16(f,True)
+    def test_v16_summary(self):
+        import time
+        with tempfile.TemporaryDirectory(dir=tmp.name) as td:
+            a=NS(api=NS(sync_ok=True,token='demo'),byslug={k:dict(id=k,slug=k) for k in ('a','b','c')})
+            a.byid=a.byslug
+            v=a.vision=NS(path=Path(td)/'prices.db',key=lambda:'profile',orders=[dict(id='sale',itemId='a',type='sell',quantity=2,platinum=15)],match167=True,synced=time.time(),active=lambda:True,raw={},counts={},cached={},locked=set(),held={'a':2},a=a)
+            f=a.fusion=NS(profile='profile',accepted={'a':(3,10),'b':(4,10),'c':(1,10)},seen={},available=lambda k:1 if k=='a' else 4)
+            self.assertEqual(M.quotes16(a),{})
+            for k in ['a','b']:M.savequote16(v,v.key(),k,dict(mean=10,count=5,bids=4,online=True))
+            a.quoteOwner16=None
+            d=M.summary16(a)
+            self.assertEqual((d['total'],d['free'],d['valued'],d['missing']),(70,50,2,['c']))
+            self.assertEqual(d['ideas'],[('b',4,10)])
+            self.assertIn('Au-dessus',[x[1] for x in d['alerts']])
+            v.match167=False;self.assertEqual(M.summary16(a)['ideas'],[])
+            v.key=lambda:'different';self.assertFalse(M.quotes16(a))
+    def test_v16_performance(self):
+        self.assertEqual(M._idle_limit(NS(eco16=True,playing=True)),20)
+        self.assertEqual(M._idle_limit(NS(eco16=True,playing=False)),60)
+    def test_v16_start(self):
+        with tempfile.TemporaryDirectory(dir=tmp.name) as td,patch.object(M,'tk') as tk:
+            a=Mock(page='Accueil',api=NS(token=''),mine=[],eco16=False,running=False)
+            a.vision=Mock(path=Path(td)/'test.db',orders=None,counts={},raw={},cached={},busy=False)
+            a.vision.key.return_value='x'
+            a.fusion=NS(profile='x',seen={},accepted={});a.tree.return_value.yview.return_value=();a.tree.return_value.get_children.return_value=()
+            tk.StringVar.return_value.get.return_value=''
+            home=M.Home16(a)
+            self.assertEqual(len(home.cards),6)
+            a.tree.assert_called_once()
+            self.assertIn('Accueil',[e[0] for _,section in M.V14_SECTIONS for e in section])
+            nav=M.LumenNavigation(NS(page='Stock',show=Mock()))
+            nav.home();nav.app.show.assert_called_with('Accueil')
+    def test_v16_profilecache(self):
+        import time
+        with tempfile.TemporaryDirectory(dir=tmp.name) as td:
+            a=NS(vision=NS(key=lambda:'x',path=Path(td)/'prices.db'))
+            M.quotes16(a);M.savequote16(a.vision,'x','item',dict(mean=5))
+            a.quoteOwner16=None
+            with patch.object(M.time,'time',return_value=time.time()+370):self.assertFalse(M.quotes16(a))
     def test_potential173(self):
         def sale(key,qty,p,**kw):
             return dict(dict(id=key,type='sell',visible=True,quantity=qty,platinum=p),**kw)
@@ -690,8 +812,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.9.10 test"""\nx=1\n'
-        new=old.replace(b'15.9.10',b'15.9.11')
+        old=b'"""Warframe Market Assistant 16.0.0 test"""\nx=1\n'
+        new=old.replace(b'16.0.0',b'16.0.1')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -747,8 +869,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 15.9.10 test"""\nx=1\n'
-        new=old.replace(b'15.9.10',b'15.9.11')
+        old=b'"""Warframe Market Assistant 16.0.0 test"""\nx=1\n'
+        new=old.replace(b'16.0.0',b'16.0.1')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -914,10 +1036,10 @@ class RapidOCR:
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.9.10 test"""\nx=1\n'
-        new=old.replace(b'15.9.10',b'15.9.11')
+        old=b'"""Warframe Market Assistant 16.0.0 test"""\nx=1\n'
+        new=old.replace(b'16.0.0',b'16.0.1')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.9.11'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'16.0.1'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)

@@ -291,7 +291,7 @@ class NavigationV14(unittest.TestCase):
         a.button=button;a.show=clicked.append
         with patch.object(M.tk,'PhotoImage',return_value=Mock()):M.v14_sidebar(a,Mock())
         for b in a.nav.values():b.invoke()
-        self.assertEqual(clicked,['ATLAS','Origin','Messages','Outils','Acheter','Vendre','Rivens dévoilés','Stock','Suivi des ventes','Mes enchères','PROFITS'])
+        self.assertEqual(clicked,['Accueil','ATLAS','Origin','Messages','Outils','Acheter','Vendre','Rivens dévoilés','Stock','Suivi des ventes','Mes enchères','PROFITS'])
     def test_skip_french(self):
         a=M.App.__new__(M.App);a.installing_french=False;a.local_french=Mock();a.root=Mock()
         a.local_french.ready.return_value=False
@@ -317,9 +317,9 @@ class NavigationV14(unittest.TestCase):
         with patch.object(M.tk,'Menubutton'),patch.object(M.tk,'Menu'),patch.object(M.tk,'BooleanVar'):
             menu=M.v14_settings(a,Mock())
             labels=[c.kwargs['label'] for c in menu.add_command.call_args_list]
-            self.assertEqual(len(set(labels)),9)
+            self.assertEqual(len(set(labels)),12)
             self.assertIn('Modules',labels)
-            self.assertEqual(menu.add_checkbutton.call_count,1)
+            self.assertEqual(menu.add_checkbutton.call_count,2)
             a.sound_var.get.return_value=False;a.toggle_sound();self.assertFalse(a.sound.enabled)
             a.sound_var.get.return_value=True;a.toggle_sound();a.sound.play.assert_called_once_with('select')
     def test_all_atlas_categories(self):
