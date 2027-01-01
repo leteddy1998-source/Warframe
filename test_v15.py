@@ -8,6 +8,84 @@ tmp=tempfile.TemporaryDirectory(dir=qa.HERE)
 os.environ['LOCALAPPDATA']=tmp.name
 M=qa.load_app()
 class V15(unittest.TestCase):
+    def test_confirm172(self):
+        import time
+        a=Mock(page='Stock',running=False,byslug={k:dict(id=k,slug=k) for k in ('a','b')})
+        v=Mock(busy=False,counts={},orders=[],synced=time.time(),held={},locked=set(),a=a)
+        v.key.return_value='pc'
+        f=NS(profile='pc',accepted={k:(2,time.time()) for k in a.byslug},seen={},available=lambda k:2)
+        a.fusion=f
+        g=M.Group172.__new__(M.Group172)
+        g.p=Mock(a=a,v=v,owner='pc')
+        a.stock_page=g.p
+        g.items={'a':2,'b':2};g.prices={'a':11,'b':90};g.qty={'a':1,'b':2}
+        g.off={'b'};g.box=Mock();g.frozen=False;g.tree=Mock();g.note=Mock()
+        g.tree.get_children.return_value=['a','b']
+        with patch.object(M.messagebox,'askyesno',side_effect=[False,True]) as confirm,patch.object(M,'publish172') as send:
+            g.send();a.job.assert_not_called()
+            self.assertNotIn('90 p',confirm.call_args.args[1])
+            g.send();a.job.assert_called_once()
+            a.job.call_args.args[1]()
+            self.assertEqual(send.call_args.args[2],[('a',M.order_payload(a.byslug['a'],11,1))])
+            a.api.create_verified.assert_not_called()
+    def test_poll172(self):
+        import queue,threading
+        m=dict(id='a',slug='a')
+        p=Mock(rows={'a':m},market172={},pending172=None,batch172=None,inbox172=queue.Queue())
+        p.a.running=p.v.busy=False;p.a.byslug={'a':m};p.a.api.user_id='tester'
+        p.t.selection.return_value=['a'];p.t.get_children.return_value=['a']
+        data=[dict(id='sale',itemId='a',type='sell',platinum=9,user=dict(id='one',status='online'))]
+        with patch.object(M,'public15',return_value=data) as fetch:
+            M.Stock12.poll172(p)
+            result=p.inbox172.get(timeout=3);p.inbox172.put(result)
+            M.Stock12.poll172(p)
+            p.t.set.assert_called_once_with('a','Prix moyen','9 p')
+            fetch.assert_called_once()
+    def test_mean172(self):
+        item=dict(id='a',slug='a',maxRank=5)
+        def row(i,p,**kw):
+            return dict(dict(id=i,itemId='a',type='sell',rank=0,platinum=p,user=dict(id=i,status='ingame')),**kw)
+        data=[row('one',5),row('two',10),row('two',10),row('me',80),row('rank',75,rank=2),row('off',50,visible=False),row('buy',55,type='buy'),row('other',45,itemId='b')]
+        stats=M.mean172(data,item,'me')
+        self.assertEqual(M.mean_text172((1,stats)),'7,5 p')
+        self.assertEqual(stats['count'],2)
+        self.assertIsNone(M.mean172(data[3:],item,'me'))
+    def test_eligible172(self):
+        import time
+        keys=['ok','hidden','locked','uncertain','part','old']+[str(i) for i in range(45)]
+        f=NS(accepted=dict.fromkeys(keys),seen={'uncertain':1},profile='pc',available=lambda k:None if k=='old' else 2)
+        a=Mock(fusion=f,byslug={k:dict(slug=k,id=k) for k in keys})
+        v=Mock(a=a,counts={},orders=[dict(id='sale',type='sell',itemId='hidden',visible=False)],synced=time.time(),locked={'locked'},held={'part':2})
+        v.key.return_value='pc'
+        eligible=M.eligible172(a,v)
+        self.assertEqual(set(eligible),set(keys[6:])|{'ok'})
+        a.api.sync_ok=False
+        self.assertFalse(M.eligible172(a,v))
+    def test_publish172(self):
+        plans=[(k,M.order_payload(dict(id=k),10,2)) for k in ['a','b']]
+        for mode,expected in [('ok',2),('change',1),('expired',0),('unknown',1)]:
+            api=M.Client();api.user_id='tester';rows=[]
+            def sync():
+                api.sync_ok=True;api.sync_rows=list(rows)
+                if mode=='change' and api.write.call_count==1 and api.sync_orders.call_count==3:
+                    api.sync_rows.append(dict(id='other',itemId='b',type='sell',quantity=3))
+                return api.sync_rows
+            def write(path,method,payload):
+                rows.append(dict(payload,id='id'+payload['itemId']))
+                return {} if mode=='unknown' else rows[-1]
+            api.write=Mock(side_effect=write);api.sync_orders=Mock(side_effect=sync)
+            done,failed=M.publish172(api,[],plans,lambda q:mode!='expired')
+            self.assertEqual(api.write.call_count,expected)
+            self.assertEqual(len(done),0 if mode=='unknown' else expected)
+            self.assertEqual(failed is None,mode=='ok')
+    def test_group172(self):
+        g=M.Group172.__new__(M.Group172)
+        g.items={'a':1,'b':2,'c':3};g.frozen=False;g.prices={'a':5,'b':8};g.off=set()
+        g.tree=Mock();g.tree.get_children.return_value=list(g.items)
+        g.fill=Mock();g.summary=Mock()
+        g.toggle('b');self.assertEqual(g.selected(),['a'])
+        g.toggle_all();self.assertEqual(g.selected(),[])
+        g.toggle_all();self.assertEqual(g.selected(),['a','b'])
     def test_lex171(self):
         rows=[dict(text='—_ O2',boxes=[[92,108,51,4],[282,84,52,30]]),
               dict(text='Lex Prime - Lex Prime',boxes=[[40,253,39,22],[89,252,67,23],[166,264,6,2],[331,252,39,23],[380,253,67,21]]),
@@ -525,8 +603,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.9.8 test"""\nx=1\n'
-        new=old.replace(b'15.9.8',b'15.9.9')
+        old=b'"""Warframe Market Assistant 15.9.9 test"""\nx=1\n'
+        new=old.replace(b'15.9.9',b'15.9.10')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -582,8 +660,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 15.9.8 test"""\nx=1\n'
-        new=old.replace(b'15.9.8',b'15.9.9')
+        old=b'"""Warframe Market Assistant 15.9.9 test"""\nx=1\n'
+        new=old.replace(b'15.9.9',b'15.9.10')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -749,10 +827,10 @@ class RapidOCR:
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.9.8 test"""\nx=1\n'
-        new=old.replace(b'15.9.8',b'15.9.9')
+        old=b'"""Warframe Market Assistant 15.9.9 test"""\nx=1\n'
+        new=old.replace(b'15.9.9',b'15.9.10')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.9.9'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'15.9.10'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)
