@@ -8,6 +8,60 @@ tmp=tempfile.TemporaryDirectory(dir=qa.HERE)
 os.environ['LOCALAPPDATA']=tmp.name
 M=qa.load_app()
 class V15(unittest.TestCase):
+    def test_tab_routes167(self):
+        v=Mock();v.a.page='Outils'
+        for old,index in [(0,0),(3,1),(4,2),(5,3)]:
+            M.Vision12.open(v,old)
+            v.tabs.select.assert_called_with(index)
+        M.Vision12.open(v,1);v.a.show.assert_called_with('Stock')
+        M.Vision12.open(v,2);v.a.show.assert_called_with('Origin')
+    def test_stale_market167(self):
+        a=Mock(running=False,byid={})
+        v=a.vision;v.key.return_value='pc';v.busy=False;v.revision167=1
+        page=Mock(a=a,v=v,owner='pc')
+        M.Stock12.sync(page,True)
+        done=a.job.call_args.args[2]
+        v.revision167=2
+        done(([],{}))
+        self.assertIsNone(v.orders);self.assertEqual(page.next_sync,0)
+    def test_compare167(self):
+        import time
+        a=NS(api=NS(token='mock',sync_ok=True),byid={'item':{'slug':'forma'}},byslug={'forma':{}})
+        v=NS(a=a,orders=[],active=lambda:True,key=lambda:'pc',counts={},cached={},locked=set(),sets={},keep=False,w=None,synced=time.time(),match167=False)
+        f=a.fusion=object.__new__(M.Fusion122)
+        f.v=v;f.profile='pc';f.seen={'forma':[5,int(time.time())]};f.accepted={};f.save=Mock(return_value=True)
+        order=dict(type='sell',id='sale',quantity=2,itemId='item',visible=False)
+        v.orders=[order,dict(order)]
+        M.Vision12.recalc(v)
+        self.assertIsNone(f.available('forma'))
+        self.assertEqual(M.display167(v,f,'forma',M.compared167(v)),'—')
+        v.match167=True
+        M.Vision12.recalc(v)
+        self.assertEqual(M.display167(v,f,'forma',M.compared167(v)),5)
+        self.assertEqual(f.available('forma'),3)
+        v.keep=True;self.assertEqual(f.available('forma'),2)
+        v.locked.add('forma');self.assertEqual(f.available('forma'),0)
+        v.locked.clear()
+        a.api.sync_ok=False;self.assertIsNone(f.available('forma'))
+        a.api.sync_ok=True;v.synced-=121;self.assertIsNone(f.available('forma'))
+        v.synced=time.time()
+        f.seen={'forma':[1,int(time.time())]};M.Vision12.recalc(v)
+        self.assertIsNone(f.available('forma'))
+        self.assertEqual(M.display167(v,f,'forma',True),'À vérifier')
+        f.seen={'forma':[0,int(time.time())]};M.Vision12.recalc(v)
+        self.assertEqual(M.display167(v,f,'forma',True),'À saisir')
+        self.assertIsNone(f.available('forma'))
+    def test_third167(self):
+        import base64,json
+        png=NS(returncode=0,stdout=b'\x89PNGimage')
+        ok=NS(returncode=0,stdout=base64.b64encode(json.dumps([dict(text='Forma x 7')]).encode()))
+        fail=NS(returncode=1,stdout=b'')
+        with patch.object(M,'flag15',return_value=Path('missing167')),patch.dict(os.environ,{'SystemRoot':'mock'}),patch.object(M.time,'sleep'),patch.object(M.subprocess,'run',side_effect=[png,ok,png,ok,png,fail,ok,png,fail,fail,png,ok]) as proc:
+            for i in range(3):self.assertEqual(M.image165(None,{'forma':'f'})[0],{'f':7})
+            self.assertEqual(proc.call_args_list[5].kwargs['input'],proc.call_args_list[6].kwargs['input'])
+            self.assertNotEqual(proc.call_args_list[5].args[0][-1],proc.call_args_list[6].args[0][-1])
+            self.assertFalse(M.image165(None,{'forma':'f'})[0])
+            self.assertEqual(M.image165(None,{'forma':'f'})[0],{'f':7})
     def test_paste166(self):
         a=Mock(page='Stock');a.root.grab_current.return_value=None
         with patch.object(M,'lumen_image_clip',return_value=True):
@@ -36,7 +90,7 @@ class V15(unittest.TestCase):
                 self.assertIsNone(secret);self.assertEqual(set(json.loads(state)),{'seen','accepted'})
             self.assertFalse(hasattr(f,'fetch'))
     def test_paste_stock166(self):
-        v=Mock(alias={'forma':'forma'},busy=False)
+        v=Mock(alias={'forma':'forma'},busy=False,revision167=0)
         v.a.fusion.profile=v.key.return_value='pc'
         v.task=lambda work,done:done(work(lambda:False))
         with patch.object(M,'image165',return_value=({'forma':4},'ok')):
@@ -122,7 +176,8 @@ class V15(unittest.TestCase):
             f.reload()
             self.assertEqual({k:v[0] for k,v in f.seen.items()},{'forma':4,'a':0})
             f.ingest165({'forma':0},True)
-            self.assertEqual(f.seen['forma'][0],4)
+            self.assertEqual(f.seen['forma'][0],0)
+            self.assertIsNone(f.available('forma'))
             f.v.key.return_value='other';f.reload()
             self.assertFalse(f.seen)
     def test_image165(self):
@@ -368,8 +423,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.9.3 test"""\nx=1\n'
-        new=old.replace(b'15.9.3',b'15.9.4')
+        old=b'"""Warframe Market Assistant 15.9.4 test"""\nx=1\n'
+        new=old.replace(b'15.9.4',b'15.9.5')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -425,8 +480,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 15.9.3 test"""\nx=1\n'
-        new=old.replace(b'15.9.3',b'15.9.4')
+        old=b'"""Warframe Market Assistant 15.9.4 test"""\nx=1\n'
+        new=old.replace(b'15.9.4',b'15.9.5')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -592,10 +647,10 @@ class RapidOCR:
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.9.3 test"""\nx=1\n'
-        new=old.replace(b'15.9.3',b'15.9.4')
+        old=b'"""Warframe Market Assistant 15.9.4 test"""\nx=1\n'
+        new=old.replace(b'15.9.4',b'15.9.5')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.9.4'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'15.9.5'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)

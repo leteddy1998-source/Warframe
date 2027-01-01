@@ -1,12 +1,12 @@
-# Warframe Market Assistant • 15.9.3
+# Warframe Market Assistant • 15.9.4
 
 [Télécharger le ZIP complet](https://github.com/leteddy1998-source/Warframe/archive/refs/heads/main.zip)
 
 Sous Windows avec Python 3.12 et Tkinter, extraire tout le ZIP dans un nouveau dossier accessible en écriture et double-cliquer sur **Warframe.pyw**. Ce seul fichier à ouvrir assemble la version locale au premier démarrage. Ne pas télécharger le lanceur GitHub isolément.
 
-## Utiliser la version 15.9.3
+## Utiliser la version 15.9.4
 
-- **Stock** — Appuie sur Ctrl+V ou clique sur Coller pour lire une capture d’inventaire. Les objets déjà vus ne sont pas additionnés. Utilise Actions pour confirmer une quantité. Connecte ton compte Market pour comparer tes ventes. Les ventes masquées et les pièces de sets sont incluses.
+- **Stock** — Appuie sur Ctrl+V ou clique sur Coller pour lire une capture d’inventaire. Les objets déjà vus ne sont pas additionnés. Les quantités apparaissent après comparaison avec les annonces du compte Market connecté. Le nombre libre déduit les unités réservées et, si Garder 1 est coché, un exemplaire supplémentaire. Utilise Actions pour corriger une lecture. Les quantités à relire nécessitent une capture récente. Les ventes masquées et les pièces de sets sont incluses.
 - **Fissures** — Colle une capture du choix de récompenses pour comparer les prix connus ou les ducats. Les récompenses proposées ne sont pas ajoutées au stock.
 - **Plus** — Ouvre une image enregistrée ou accède aux commandes secondaires. Aucune capture automatique de l’écran.
 
@@ -17,9 +17,9 @@ Internet est nécessaire à chaque démarrage. WMA vérifie le catalogue signé,
 Dans Téléchargements et Maintenance, cocher les composants à installer pour estimer le volume à télécharger et l’espace restant. Les boutons d’installation restent indépendants. Les modules communs sont dédupliqués. Voir [les hypothèses](DEMARRAGE.md).
 
 Projet indépendant. Le rendu Windows et les superpositions en jeu restent à vérifier.
-SHA-256 du programme assemblé en 15.9.3
+SHA-256 du programme assemblé en 15.9.4
 
-e8d7b71b0f96e6c40dafa61aa6478ddf287b665fb8382ac7348967735aaae525
+6633e4663d64fff5d54dd4f665b5b50195e81ae668878b9cbb1ac7c4740d9c57
 
 ## Nouveautés 15.4
 Avant ouverture de la fenêtre principale, WMA teste le stockage et initialise ou contrôle la base de l’historique. Une erreur bloque l’ouverture. Python avec Tkinter doit être installé au préalable.
