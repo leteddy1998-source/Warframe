@@ -1,4 +1,4 @@
-# Warframe Market Assistant • 16.0.0
+# Warframe Market Assistant • 16.0.1
 
 [Télécharger le ZIP complet](https://github.com/leteddy1998-source/Warframe/archive/refs/heads/main.zip)
 
@@ -6,7 +6,7 @@ Sous Windows avec Python 3.12 et Tkinter, extraire tout le ZIP dans un nouveau d
 
 [Guide de la V16](GUIDE_V16.md)
 
-## Utiliser la version 16.0.0
+## Utiliser la version 16.0.1
 
 - **Accueil** — Retrouve les gains confirmés, le stock valorisé, les prix manquants et les alertes sur tes annonces. Demande à Lumen « Que vendre pour obtenir 500 PL ? » pour préparer une sélection sans la publier.
 - **Captures** — Importe plusieurs images, vérifie les lignes en conflit et utilise le clic droit pour corriger un objet. L’historique permet d’annuler une importation.
@@ -28,7 +28,7 @@ Internet est nécessaire à chaque démarrage. WMA vérifie le catalogue signé,
 Dans Téléchargements et Maintenance, cocher les composants à installer pour estimer le volume à télécharger et l’espace restant. Les boutons d’installation restent indépendants. Les modules communs sont dédupliqués. Voir [les hypothèses](DEMARRAGE.md).
 
 Projet indépendant. Le rendu Windows et les superpositions en jeu restent à vérifier.
-SHA-256 du programme assemblé en 16.0.0
+SHA-256 du programme assemblé en 16.0.1
 
-17f3b888d92f65f5d8f6ac43b52c857141e01262531a5c3a282484bf3568d7f1
+ceefb4dd73d7d247cb9716088266239b65a9f563647dacae995ed91731adf14a
 

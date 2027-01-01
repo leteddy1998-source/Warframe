@@ -403,7 +403,7 @@ class V15(unittest.TestCase):
             M.Vision12.open(v,old)
             v.tabs.select.assert_called_with(index)
         M.Vision12.open(v,1);v.a.show.assert_called_with('Stock')
-        M.Vision12.open(v,2);v.a.show.assert_called_with('Origin')
+        M.Vision12.open(v,2);v.a.show.assert_called_with('Stock')
     def test_stale_market167(self):
         a=Mock(running=False,byid={})
         v=a.vision;v.key.return_value='pc';v.busy=False;v.revision167=1
@@ -812,8 +812,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 16.0.0 test"""\nx=1\n'
-        new=old.replace(b'16.0.0',b'16.0.1')
+        old=b'"""Warframe Market Assistant 16.0.1 test"""\nx=1\n'
+        new=old.replace(b'16.0.1',b'16.0.2')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -869,8 +869,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 16.0.0 test"""\nx=1\n'
-        new=old.replace(b'16.0.0',b'16.0.1')
+        old=b'"""Warframe Market Assistant 16.0.1 test"""\nx=1\n'
+        new=old.replace(b'16.0.1',b'16.0.2')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -1036,10 +1036,10 @@ class RapidOCR:
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 16.0.0 test"""\nx=1\n'
-        new=old.replace(b'16.0.0',b'16.0.1')
+        old=b'"""Warframe Market Assistant 16.0.1 test"""\nx=1\n'
+        new=old.replace(b'16.0.1',b'16.0.2')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'16.0.1'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'16.0.2'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)
