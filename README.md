@@ -1,4 +1,4 @@
-# Warframe Market Assistant • 15.8.1
+# Warframe Market Assistant • 15.9.0
 
 [Télécharger le ZIP complet](https://github.com/leteddy1998-source/Warframe/archive/refs/heads/main.zip)
 
@@ -11,9 +11,9 @@ Internet est nécessaire à chaque démarrage. WMA vérifie le catalogue signé,
 Dans Téléchargements et Maintenance, cocher les composants à installer pour estimer le volume à télécharger et l’espace restant. Les boutons d’installation restent indépendants. Les modules communs sont dédupliqués. Voir [les hypothèses](DEMARRAGE.md).
 
 Projet indépendant. Le rendu Windows et les superpositions en jeu restent à vérifier.
-SHA-256 du programme assemblé en 15.8.1
+SHA-256 du programme assemblé en 15.9.0
 
-4caad6431c0ed3f3ea84657f1e7c80a7ab7e1ea96d97065a1d45a2d46741e4ac
+295d7b4e452790b7f44d63351776f89d1950eb9c6eed359acd8255da6e076ee3
 
 ## Nouveautés 15.4
 Avant ouverture de la fenêtre principale, WMA teste le stockage et initialise ou contrôle la base de l’historique. Une erreur bloque l’ouverture. Python avec Tkinter doit être installé au préalable.
@@ -44,3 +44,7 @@ Choisis Paramètres → Modules pour gérer les fonctions de WMA. La recherche e
 
 ## WMA 15.8.1
 Dans Fusion, colle le jeton public AlecaFrame avec droit Relics ou un lien officiel contenant token ou publicToken. WMA valide le nouveau lien avant de remplacer la liaison précédente. Le signal du connecteur privé Lumen Journal est distinct de la présence du client Overwolf et de la synchronisation AlecaFrame.
+
+## WMA 15.9.0
+
+Le connecteur privé Overwolf est retiré. AlecaFrame conserve son client Overwolf. Dans Vision → Fusion, relier un lien public avec accès Relics. WMA lit les reliques toutes les dix minutes en arrière-plan sur le profil actif. Actualiser permet une lecture immédiate. La date indique la dernière lecture réussie du serveur. Les pièces Prime et les choix de fissures utilisent toujours les fonctions locales de Vision.

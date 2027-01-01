@@ -5,19 +5,6 @@ from unittest.mock import patch
 args=sys.argv[1:];sys.argv=sys.argv[:1]
 import test_hors_ligne as qa
 root=qa.HERE
-def bridge(m,d):
-    b=m.LumenGEP(d/'gep')
-    try:
-        b.share=True
-        r=subprocess.run(['node',str(root/'boucle.js'),str(b.folder/'bridge.js')],capture_output=True,timeout=18)
-        if r.returncode or b'6 HTTP 200' not in r.stdout:raise RuntimeError('transmission')
-        stock=[];focus=[];chat=[]
-        j=NS(contacts=[('TestUser',)],a=NS(api=NS(user='Local'),vision=NS(stock=stock.append,highlight=focus.append)),append_lines=lambda rows,k:chat.extend(rows))
-        b.drain(j)
-        if not (b.live and stock==[{'/Lotus/Test/A':(3,'MiscItems')}] and focus==[('/Lotus/Test/A',[])] and chat==[('TestUser','Exemple')] and len(b.wait)==1):raise RuntimeError('réception')
-        return '6 HTTP 200, chat filtré, stock et sélection reçus, événements du jeu simulés'
-    finally:b.close();time.sleep(.35)
-
 def web(m,d):
     tk=m.tk;r=tk.Tk();r.geometry('600x400')
     host=tk.Frame(r);host.pack(fill='both',expand=True);r.update()
@@ -74,8 +61,8 @@ def main():
     if (root/'LumenAI').is_dir():assets=root/'LumenAI'
     with tempfile.TemporaryDirectory(dir=root,ignore_cleanup_errors=True) as tmp,patch.dict(os.environ,{'LOCALAPPDATA':tmp,'APPDATA':tmp,'HOME':tmp,'USERPROFILE':tmp}):
         m=qa.load_app();d=Path(tmp)
-        for name,fn in [('Pont HTTP',bridge),('WebView2',web),('CUDA',gpu),('Vulkan',gpu)]:
-            if fn!=bridge and os.name!='nt':report[name]='NON TESTÉ — Windows requis pour ce module'
+        for name,fn in [('WebView2',web),('CUDA',gpu),('Vulkan',gpu)]:
+            if os.name!='nt':report[name]='NON TESTÉ — Windows requis pour ce module'
             elif fn==gpu and '--gpu' not in args:report[name]='NON TESTÉ — option --gpu absente'
             else:
                 try:report[name]=fn(m,d,name,assets) if fn==gpu else fn(m,d)

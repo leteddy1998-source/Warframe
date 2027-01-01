@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests complémentaires facultatifs : Tesseract (OCR réel) et Node.js (JS simulé).
+"""Tests complémentaires facultatifs : Tesseract (OCR réel).
 Aucun jeu, compte, site ou service réel n'est ouvert. Pas d'installation automatique.
 """
 from pathlib import Path
@@ -12,19 +12,6 @@ def main():
     failures=0;ok=0;skips=0
     with tempfile.TemporaryDirectory(prefix='wma-extra-',dir=qa.HERE) as td:
         folder=Path(td)
-        # Reconstitute only the app's local bridge JS; credentials are fixed fictional strings.
-        source=app.read_text(encoding='utf-8-sig')
-        bridge_line=next(line for line in source.splitlines() if line.strip().startswith('js=\'"use strict";') and 'const endpoint=' in line)
-        js=ast.literal_eval(bridge_line.split('=',1)[1]).replace('__AUTH__','a'*64).replace('__PROOF__','b'*64)
-        bridge=folder/'bridge.js';bridge.write_text(js,encoding='utf-8')
-        node=shutil.which('node')
-        if node:
-            try:
-                subprocess.run([node,'--check',str(bridge)],check=True,timeout=10)
-                subprocess.run([node,str(qa.HERE/'test_bridge.js'),str(bridge)],check=True,timeout=15)
-                ok+=1
-            except (subprocess.SubprocessError,OSError) as exc:print('ÉCHEC JS :',type(exc).__name__);failures+=1
-        else:print('IGNORÉ JS : Node.js absent.');skips+=1
         tesseract=shutil.which('tesseract')
         try:from PIL import Image,ImageDraw,ImageFont
         except ImportError:tesseract=None

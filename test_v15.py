@@ -8,25 +8,34 @@ tmp=tempfile.TemporaryDirectory(dir=qa.HERE)
 os.environ['LOCALAPPDATA']=tmp.name
 M=qa.load_app()
 class V15(unittest.TestCase):
+    def test_silent163(self):
+        import gzip,base64,struct
+        raw=struct.pack('<IBB3sI',1,1,3,b'A12',5)
+        with patch.object(M.webbrowser,'open') as browser,patch.object(M.http.client,'HTTPSConnection') as conn,patch.object(M.subprocess,'Popen') as popen:
+            response=conn.return_value.getresponse.return_value
+            response.status=200
+            for body in (raw,gzip.compress(raw),base64.b64encode(raw),gzip.compress(b'"'+base64.b64encode(raw)+b'"')):
+                response.read.return_value=body
+                self.assertEqual(M.fusion_remote('demo123'),{('Meso A12','Radieuse'):5})
+            browser.assert_not_called();popen.assert_not_called()
+        self.assertFalse(hasattr(M,'LumenGEP'))
+        for data in (raw[:-1],gzip.compress(raw)[:-4],gzip.compress(b'a'*1500001)):
+            with self.assertRaises(ValueError):M.fusion_relics(data)
+    def test_interval163(self):
+        f=Mock(secret=b'fake',pending=False,sync_paused=False,enabled=False,profile='x',next=600)
+        f.v.key.return_value='x'
+        f.results.get_nowait.side_effect=M.queue.Empty
+        with patch.object(M.time,'monotonic',side_effect=[599,600]):
+            M.Fusion122.tick(f);f.fetch.assert_not_called()
+            M.Fusion122.tick(f);f.fetch.assert_called_once()
+            f.sync_paused=True;M.Fusion122.tick(f);f.fetch.assert_called_once()
     def test_public162(self):
         for raw in ('Demo+123==','"Demo+123=="','Public Token: Demo%2B123%3D%3D','https://stats.alecaframe.com/?token=Demo+123==','https://alecaframe.com/#/stats?publicToken=Demo%2B123%3D%3D','https://www.alecaframe.com/share/Demo%2B123=='):
             self.assertEqual(M.public162(raw),'Demo+123==')
         for raw in ('https://evil.invalid/?token=test123','https://alecaframe.com.evil.invalid/?token=abcde','https://stats.alecaframe.com/?userHash=aaaaa','http://alecaframe.com/?token=aaaaa','https://alecaframe.com/?token=test1&token=test2','userHash: abcde','bad token'):
             with self.assertRaises(ValueError):M.public162(raw)
-    def test_heartbeat162(self):
-        j=NS(gep_auto=True,enabled=True,gep=NS(last=0,live=False))
-        with patch.object(M.time,'monotonic',return_value=60):
-            self.assertEqual(M.bridge162(j),'Sans signal')
-            j.gep.last=59
-            self.assertEqual(M.bridge162(j),'Jeu en attente')
-            j.gep.live=True
-            self.assertEqual(M.bridge162(j),'Connecté')
-            j.gep.last=40
-            self.assertEqual(M.bridge162(j),'Signal perdu')
-            j.gep=None
-            self.assertEqual(M.bridge162(j),'Pont indisponible')
     def test_keep162(self):
-        f=NS(secret=b'old',relics={'old':2},sync_paused=True,stats=False,stats_note='',last=4,v=NS(w=None),save=Mock(return_value=False),draw=Mock())
+        f=NS(secret=b'old',relics={'old':2},sync_paused=True,stats=False,stats_note='',last=4,v=NS(w=None,note=Mock()),save=Mock(return_value=False),draw=Mock())
         M.Fusion122.apply162(f,(None,None,b'new','Refus'))
         f.save.assert_not_called();self.assertEqual(f.secret,b'old')
         M.Fusion122.apply162(f,({},None,b'new',''))
@@ -177,7 +186,7 @@ class RapidOCR:
                 ps.assert_called_once()
     def test_batch_plan(self):
         self.assertEqual(M.plan157({'gpu','aleca','ow','ocr'}),['aleca','ocr','gpu'])
-        self.assertEqual(M.plan157({'ow'}),['ow'])
+        self.assertEqual(M.plan157({'ow'}),[])
     def test_batch_click(self):
         a=Mock(startup_window=None,login_in_progress=False,auto_login_pending=False,installing_french=False,pending15=False,qengine=None)
         a.vision.key.return_value=a.fusion.profile='test'
@@ -347,8 +356,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.8.1 test"""\nx=1\n'
-        new=old.replace(b'15.8.1',b'15.8.2')
+        old=b'"""Warframe Market Assistant 15.9.0 test"""\nx=1\n'
+        new=old.replace(b'15.9.0',b'15.9.1')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -404,8 +413,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 15.8.1 test"""\nx=1\n'
-        new=old.replace(b'15.8.1',b'15.8.2')
+        old=b'"""Warframe Market Assistant 15.9.0 test"""\nx=1\n'
+        new=old.replace(b'15.9.0',b'15.9.1')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -581,10 +590,10 @@ class RapidOCR:
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.8.1 test"""\nx=1\n'
-        new=old.replace(b'15.8.1',b'15.8.2')
+        old=b'"""Warframe Market Assistant 15.9.0 test"""\nx=1\n'
+        new=old.replace(b'15.9.0',b'15.9.1')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.8.2'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'15.9.1'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)

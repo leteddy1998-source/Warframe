@@ -240,64 +240,6 @@ class Journal(unittest.TestCase):
         b=SimpleNamespace(api=SimpleNamespace(token='FAKE',user_id='two'))
         self.assertNotEqual(M.recall_owner(a),M.recall_owner(b))
 
-class FakeServer:
-    def __init__(self,address,handler):self.address=address;self.handler=handler
-    def handle_request(self):raise AssertionError('server should never listen')
-    def server_close(self):pass
-
-class Bridge(unittest.TestCase):
-    def setUp(self):
-        self.tmp=tempfile.TemporaryDirectory(dir=SANDBOX)
-        self.addCleanup(self.tmp.cleanup)
-        self.folder=Path(self.tmp.name)
-        with patch.object(http.server,'HTTPServer',FakeServer),patch.object(M.threading,'Thread'):
-            self.b=M.LumenGEP(self.folder)
-        self.auth=(self.folder/'pair.txt').read_text()[:64]
-    def request(self,payload,path='/',auth=True):
-        if auth:payload={'auth':self.auth,**payload}
-        raw=json.dumps(payload).encode()
-        h=object.__new__(self.b.server.handler)
-        h.path=path;h.headers={'Content-Length':str(len(raw))};h.rfile=io.BytesIO(raw);h.reply=Mock()
-        h.do_POST()
-        return h.reply.call_args.args[0]
-    def test_manifest_and_local_address(self):
-        self.assertEqual(self.b.server.address,('127.0.0.1',48954))
-        data=json.loads((self.folder/'manifest.json').read_text())
-        self.assertIn('GameInfo',data['permissions'])
-        js=(self.folder/'bridge.js').read_text()
-        self.assertNotIn('__AUTH__',js);self.assertNotIn('__PROOF__',js)
-    def test_auth_and_path(self):
-        self.assertEqual(self.request({'state':'live'},auth=False),403)
-        self.assertEqual(self.request({'state':'live'},path='/wrong'),400)
-        self.assertEqual(self.request({'state':'live'}),200)
-        self.assertTrue(self.b.live)
-    def test_stock_disabled_then_enabled(self):
-        data={'stock':[['/Lotus/Fictif/A',2,'MiscItems']]}
-        self.assertEqual(self.request(data),403)
-        self.b.share=True
-        self.assertEqual(self.request(data),200)
-        self.assertEqual(self.b.pending,{'/Lotus/Fictif/A':(2,'MiscItems')})
-    def test_malformed_stock_clears_pending(self):
-        self.b.share=True
-        self.assertEqual(self.request({'stock':[['/Lotus/Fictif/A',2,'MiscItems']]}),200)
-        self.assertEqual(self.request({'stock':[]}),400)
-        self.assertIsNone(self.b.pending)
-    def test_highlight_traversal_rejected(self):
-        self.b.share=True
-        self.assertEqual(self.request({'highlight':'/Lotus/../fictif'}),400)
-    def test_drain_known_contact_only(self):
-        self.request({'player':'TestUser','body':'Bonjour'})
-        self.request({'player':'Unknown','body':'Bonjour'})
-        self.request({'player':'Myself','body':'Bonjour'})
-        app=SimpleNamespace(api=SimpleNamespace(user='Myself'))
-        j=SimpleNamespace(a=app,contacts=[('TestUser',),('Myself',)],append_lines=Mock())
-        self.b.drain(j)
-        j.append_lines.assert_called_once_with([('TestUser','Bonjour')],'gep')
-        self.assertEqual([x[1] for x in self.b.wait],['Unknown'])
-    def test_secret_text_rejected(self):
-        self.assertEqual(self.request({'player':'TestUser','body':'password exemple'}),400)
-        self.assertTrue(self.b.inbox.empty())
-
 class GPU(unittest.TestCase):
     def test_device_parser_cuda_vulkan(self):
         for engine in ('CUDA','Vulkan'):
@@ -373,7 +315,7 @@ class NavigationV14(unittest.TestCase):
             w.winfo_reqwidth.return_value=w.winfo_reqheight.return_value=600
             M.startup_center(a)
             calls=a.button.call_args_list
-            self.assertEqual(len(calls),11)
+            self.assertEqual(len(calls),10)
             idx=next(i for i,c in enumerate(calls) if c.args[1]=='Site officiel ↗')
             with patch.object(M.webbrowser,'open') as browser:
                 calls[idx].args[2]()
