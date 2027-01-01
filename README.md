@@ -1,4 +1,4 @@
-# Warframe Market Assistant • 15.8.0
+# Warframe Market Assistant • 15.8.1
 
 [Télécharger le ZIP complet](https://github.com/leteddy1998-source/Warframe/archive/refs/heads/main.zip)
 
@@ -11,9 +11,9 @@ Internet est nécessaire à chaque démarrage. WMA vérifie le catalogue signé,
 Dans Téléchargements et Maintenance, cocher les composants à installer pour estimer le volume à télécharger et l’espace restant. Les boutons d’installation restent indépendants. Les modules communs sont dédupliqués. Voir [les hypothèses](DEMARRAGE.md).
 
 Projet indépendant. Le rendu Windows et les superpositions en jeu restent à vérifier.
-SHA-256 du programme assemblé en 15.8.0
+SHA-256 du programme assemblé en 15.8.1
 
-4428d89047b0702b64a0026c41051d7345b1cd03f397aa23760490dd571f73a3
+4caad6431c0ed3f3ea84657f1e7c80a7ab7e1ea96d97065a1d45a2d46741e4ac
 
 ## Nouveautés 15.4
 Avant ouverture de la fenêtre principale, WMA teste le stockage et initialise ou contrôle la base de l’historique. Une erreur bloque l’ouverture. Python avec Tkinter doit être installé au préalable.
@@ -41,3 +41,6 @@ Sous Python 3.15 Windows AMD64, l’installation de Vision télécharge Python 3
 
 ## WMA 15.8.0
 Choisis Paramètres → Modules pour gérer les fonctions de WMA. La recherche et les filtres aident à retrouver les modules actifs, désactivés et à configurer. Suspendre AlecaFrame conserve le jeton du profil. Le connecteur privé reste soumis aux autorisations Overwolf. Les traductions locales et Internet se règlent séparément. Les tâches en cours peuvent se terminer. Les contrôles essentiels au lancement restent obligatoires.
+
+## WMA 15.8.1
+Dans Fusion, colle le jeton public AlecaFrame avec droit Relics ou un lien officiel contenant token ou publicToken. WMA valide le nouveau lien avant de remplacer la liaison précédente. Le signal du connecteur privé Lumen Journal est distinct de la présence du client Overwolf et de la synchronisation AlecaFrame.

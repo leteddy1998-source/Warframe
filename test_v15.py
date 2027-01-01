@@ -8,6 +8,44 @@ tmp=tempfile.TemporaryDirectory(dir=qa.HERE)
 os.environ['LOCALAPPDATA']=tmp.name
 M=qa.load_app()
 class V15(unittest.TestCase):
+    def test_public162(self):
+        for raw in ('Demo+123==','"Demo+123=="','Public Token: Demo%2B123%3D%3D','https://stats.alecaframe.com/?token=Demo+123==','https://alecaframe.com/#/stats?publicToken=Demo%2B123%3D%3D','https://www.alecaframe.com/share/Demo%2B123=='):
+            self.assertEqual(M.public162(raw),'Demo+123==')
+        for raw in ('https://evil.invalid/?token=test123','https://alecaframe.com.evil.invalid/?token=abcde','https://stats.alecaframe.com/?userHash=aaaaa','http://alecaframe.com/?token=aaaaa','https://alecaframe.com/?token=test1&token=test2','userHash: abcde','bad token'):
+            with self.assertRaises(ValueError):M.public162(raw)
+    def test_heartbeat162(self):
+        j=NS(gep_auto=True,enabled=True,gep=NS(last=0,live=False))
+        with patch.object(M.time,'monotonic',return_value=60):
+            self.assertEqual(M.bridge162(j),'Sans signal')
+            j.gep.last=59
+            self.assertEqual(M.bridge162(j),'Jeu en attente')
+            j.gep.live=True
+            self.assertEqual(M.bridge162(j),'Connecté')
+            j.gep.last=40
+            self.assertEqual(M.bridge162(j),'Signal perdu')
+            j.gep=None
+            self.assertEqual(M.bridge162(j),'Pont indisponible')
+    def test_keep162(self):
+        f=NS(secret=b'old',relics={'old':2},sync_paused=True,stats=False,stats_note='',last=4,v=NS(w=None),save=Mock(return_value=False),draw=Mock())
+        M.Fusion122.apply162(f,(None,None,b'new','Refus'))
+        f.save.assert_not_called();self.assertEqual(f.secret,b'old')
+        M.Fusion122.apply162(f,({},None,b'new',''))
+        self.assertEqual(f.secret,b'old');self.assertEqual(f.relics,{'old':2})
+        f.save.return_value=True
+        M.Fusion122.apply162(f,({},None,b'new',''))
+        self.assertEqual(f.secret,b'new');self.assertFalse(f.sync_paused)
+    def test_api162(self):
+        with patch.object(M.http.client,'HTTPSConnection') as conn:
+            reply=conn.return_value.getresponse.return_value
+            reply.status=403
+            with self.assertRaises(PermissionError):M.fusion_remote('demo123')
+            reply.status=429
+            with self.assertRaises(RuntimeError) as err:M.fusion_remote('demo123')
+            self.assertIn('Limite',M.issue162(err.exception))
+            reply.status=200;reply.read.return_value=b'"AAAAAA=="'
+            self.assertEqual(M.fusion_remote('demo+123'),{})
+            self.assertIn('publicToken=demo%2B123',conn.return_value.request.call_args.args[1])
+            self.assertNotIn('secret',M.issue162(ValueError('secret')))
     def test_module_panel161(self):
         a=Mock(qengine=None,recall_book=None)
         a.vision.scan=None;a.fusion.secret=None;a.fusion.chat=False
@@ -309,8 +347,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.8.0 test"""\nx=1\n'
-        new=old.replace(b'15.8.0',b'15.8.1')
+        old=b'"""Warframe Market Assistant 15.8.1 test"""\nx=1\n'
+        new=old.replace(b'15.8.1',b'15.8.2')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -366,8 +404,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 15.8.0 test"""\nx=1\n'
-        new=old.replace(b'15.8.0',b'15.8.1')
+        old=b'"""Warframe Market Assistant 15.8.1 test"""\nx=1\n'
+        new=old.replace(b'15.8.1',b'15.8.2')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -543,10 +581,10 @@ class RapidOCR:
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.8.0 test"""\nx=1\n'
-        new=old.replace(b'15.8.0',b'15.8.1')
+        old=b'"""Warframe Market Assistant 15.8.1 test"""\nx=1\n'
+        new=old.replace(b'15.8.1',b'15.8.2')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.8.1'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'15.8.2'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)
