@@ -1,4 +1,4 @@
-# Warframe Market Assistant • 15.7.3
+# Warframe Market Assistant • 15.8.0
 
 [Télécharger le ZIP complet](https://github.com/leteddy1998-source/Warframe/archive/refs/heads/main.zip)
 
@@ -11,9 +11,9 @@ Internet est nécessaire à chaque démarrage. WMA vérifie le catalogue signé,
 Dans Téléchargements et Maintenance, cocher les composants à installer pour estimer le volume à télécharger et l’espace restant. Les boutons d’installation restent indépendants. Les modules communs sont dédupliqués. Voir [les hypothèses](DEMARRAGE.md).
 
 Projet indépendant. Le rendu Windows et les superpositions en jeu restent à vérifier.
-SHA-256 du programme assemblé en 15.7.3
+SHA-256 du programme assemblé en 15.8.0
 
-165ffa2a5efb81bdf73be5b9bf62bac6011d658bdf12eb608eefecb6be244e43
+4428d89047b0702b64a0026c41051d7345b1cd03f397aa23760490dd571f73a3
 
 ## Nouveautés 15.4
 Avant ouverture de la fenêtre principale, WMA teste le stockage et initialise ou contrôle la base de l’historique. Une erreur bloque l’ouverture. Python avec Tkinter doit être installé au préalable.
@@ -38,3 +38,6 @@ Vision utilise RapidOCR 3 pour Python 3.13 et 3.14. Les dépendances de DirectML
 
 ## WMA 15.7.3
 Sous Python 3.15 Windows AMD64, l’installation de Vision télécharge Python 3.14.11 embarqué depuis python.org et vérifie son empreinte SHA-256. Seul Vision utilise cette copie privée. Dans Maintenance, coche Vision ONNX et DirectML puis clique sur Installer et continuer. Active les modules après installation. Résolution des dépendances testée pour Windows x64, exécution Windows à confirmer.
+
+## WMA 15.8.0
+Choisis Paramètres → Modules pour gérer les fonctions de WMA. La recherche et les filtres aident à retrouver les modules actifs, désactivés et à configurer. Suspendre AlecaFrame conserve le jeton du profil. Le connecteur privé reste soumis aux autorisations Overwolf. Les traductions locales et Internet se règlent séparément. Les tâches en cours peuvent se terminer. Les contrôles essentiels au lancement restent obligatoires.

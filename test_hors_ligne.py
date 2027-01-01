@@ -373,7 +373,7 @@ class NavigationV14(unittest.TestCase):
             w.winfo_reqwidth.return_value=w.winfo_reqheight.return_value=600
             M.startup_center(a)
             calls=a.button.call_args_list
-            self.assertEqual(len(calls),17)
+            self.assertEqual(len(calls),11)
             idx=next(i for i,c in enumerate(calls) if c.args[1]=='Site officiel ↗')
             with patch.object(M.webbrowser,'open') as browser:
                 calls[idx].args[2]()
@@ -384,8 +384,6 @@ class NavigationV14(unittest.TestCase):
             w.withdraw.assert_not_called()
             a.auto_login_pending=False
             calls[0].args[2]();a.fusion.toggle.assert_not_called();a.install_local_french.assert_not_called()
-            calls[1].args[2]();a.fusion.toggle.assert_called_once();a.fusion.toggle_chat.assert_not_called()
-            calls[2].args[2]();a.fusion.toggle_chat.assert_called_once()
 
     def test_unique_menu(self):
         a=M.App.__new__(M.App);a.root=Mock();a.sound=Mock(enabled=True)
@@ -393,6 +391,7 @@ class NavigationV14(unittest.TestCase):
             menu=M.v14_settings(a,Mock())
             labels=[c.kwargs['label'] for c in menu.add_command.call_args_list]
             self.assertEqual(len(set(labels)),9)
+            self.assertIn('Modules',labels)
             self.assertEqual(menu.add_checkbutton.call_count,1)
             a.sound_var.get.return_value=False;a.toggle_sound();self.assertFalse(a.sound.enabled)
             a.sound_var.get.return_value=True;a.toggle_sound();a.sound.play.assert_called_once_with('select')

@@ -8,6 +8,58 @@ tmp=tempfile.TemporaryDirectory(dir=qa.HERE)
 os.environ['LOCALAPPDATA']=tmp.name
 M=qa.load_app()
 class V15(unittest.TestCase):
+    def test_module_panel161(self):
+        a=Mock(qengine=None,recall_book=None)
+        a.vision.scan=None;a.fusion.secret=None;a.fusion.chat=False
+        a.wf_journal.enabled=True;a.wf_journal.gep=None;a.wf_journal.gep_auto=False
+        a.game_translation_loader.pause_online=False
+        buttons=[];labels=[]
+        def button(*args,**kw):
+            b=Mock();buttons.append(b);return b
+        def label(*args,**kw):
+            labels.append(kw.get('text',''));return Mock()
+        def var(**kw):
+            v=Mock();v.get.return_value=kw['value'];return v
+        tabs=Mock();tabs.index.return_value=0
+        with patch.object(M,'tk') as tk,patch.object(M,'ttk'),patch.object(M,'installed15',return_value=False),patch.object(M,'web154',return_value=False),patch.object(M,'ow_installed',return_value=False):
+            tk.Button.side_effect=button;tk.Label.side_effect=label;tk.StringVar.side_effect=var
+            M.modules161(a,Mock(),Mock(),tabs,lambda:True)
+            names=[x for x in labels if '   /   ' in x]
+            self.assertEqual(len(names),len(set(names)))
+            def click(name):buttons[1+names.index(name)].configure.call_args.kwargs['command']()
+            click('Vision   /   Fissures et inventaire')
+            a.fusion.toggle.assert_called_once();a.fusion.toggle_chat.assert_not_called()
+            click('Messages   /   MP visibles')
+            a.fusion.toggle_chat.assert_called_once()
+            click('Vision   /   Vision ONNX');tabs.select.assert_called_once_with(2)
+    def test_lumen_suspend161(self):
+        q=Mock(mode='Éco',busy=False,busy_answer=False,semantic=True)
+        M.flip_lumen161(q,'mode');self.assertEqual(q.mode,'Atlas seul')
+        q.stop.assert_called_once()
+        M.flip_lumen161(q,'mode');self.assertEqual(q.mode,'Éco')
+        M.flip_lumen161(q,'semantic');q.embed.halt.assert_called_once()
+        q.busy_answer=True
+        with self.assertRaises(ValueError):M.flip_lumen161(q,'deep')
+    def test_translation161(self):
+        with tempfile.TemporaryDirectory(dir=tmp.name) as td:
+            loader=NS(path=Path(td)/'tr.db',cv=threading.Condition(),pause_local=False,pause_online=False)
+            M.translation161(loader,True)
+            self.assertTrue(loader.pause_local);self.assertFalse(loader.pause_online)
+            M.translation161(loader,False)
+            self.assertTrue((Path(td)/'pause_online.flag').exists())
+            M.translation161(loader,True)
+            self.assertFalse((Path(td)/'pause_local.flag').exists())
+            self.assertTrue(loader.pause_online)
+    def test_reopen161(self):
+        a=Mock();M.startup_center(a,modules=True)
+        a.startup_window.tabs161.select.assert_called_once_with(0)
+    def test_sync161(self):
+        a=Mock()
+        with tempfile.TemporaryDirectory(dir=tmp.name) as td:
+            a.vision.path=Path(td)/'sync.db';a.vision.key.return_value='local'
+            f=M.Fusion122(a);f.secret=b'test';f.sync_paused=True
+            self.assertTrue(f.save());f.reload()
+            self.assertTrue(f.sync_paused);self.assertEqual(f.secret,b'test')
     def test_py315_target(self):
         with patch.object(M,'os',NS(name='nt')),patch.object(M.sys,'version_info',(3,15,3)),patch.object(M.platform,'machine',return_value='AMD64'):
             self.assertTrue(M.private160())
@@ -257,8 +309,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.7.3 test"""\nx=1\n'
-        new=old.replace(b'15.7.3',b'15.7.4')
+        old=b'"""Warframe Market Assistant 15.8.0 test"""\nx=1\n'
+        new=old.replace(b'15.8.0',b'15.8.1')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -314,8 +366,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 15.7.3 test"""\nx=1\n'
-        new=old.replace(b'15.7.3',b'15.7.4')
+        old=b'"""Warframe Market Assistant 15.8.0 test"""\nx=1\n'
+        new=old.replace(b'15.8.0',b'15.8.1')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -491,10 +543,10 @@ class RapidOCR:
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.7.3 test"""\nx=1\n'
-        new=old.replace(b'15.7.3',b'15.7.4')
+        old=b'"""Warframe Market Assistant 15.8.0 test"""\nx=1\n'
+        new=old.replace(b'15.8.0',b'15.8.1')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.7.4'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'15.8.1'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)
