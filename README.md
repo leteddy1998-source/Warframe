@@ -1,4 +1,4 @@
-# Warframe Market Assistant • 15.7.0
+# Warframe Market Assistant • 15.7.1
 
 [Télécharger le ZIP complet](https://github.com/leteddy1998-source/Warframe/archive/refs/heads/main.zip)
 
@@ -11,9 +11,9 @@ Internet est nécessaire à chaque démarrage. WMA vérifie le catalogue signé,
 Dans Téléchargements et Maintenance, cocher les composants à installer pour estimer le volume à télécharger et l’espace restant. Les boutons d’installation restent indépendants. Les modules communs sont dédupliqués. Voir [les hypothèses](DEMARRAGE.md).
 
 Projet indépendant. Le rendu Windows et les superpositions en jeu restent à vérifier.
-SHA-256 du programme assemblé en 15.7.0
+SHA-256 du programme assemblé en 15.7.1
 
-30c90858a53c7b9645863178581b5a9f492baa23241007a9c8d15d8ff85d79ff
+90e9f442fff2ae51e511015a2613a52cea999b1f0fed01af2ca7bb2c102e41ce
 
 ## Nouveautés 15.4
 Avant ouverture de la fenêtre principale, WMA teste le stockage et initialise ou contrôle la base de l’historique. Une erreur bloque l’ouverture. Python avec Tkinter doit être installé au préalable.
@@ -29,3 +29,6 @@ Maintenance indique la charge CPU récente de WMA et des processus enfants assoc
 
 ## WMA 15.7
 Coche les composants puis clique sur Installer et continuer. Confirme les demandes des installateurs. Les étapes non détectées restent sélectionnées. AlecaFrame inclut Overwolf. La configuration du connecteur privé demande un accès développeur distinct. Pour WebView2, termine sur la page Microsoft puis relance la vérification. Pour Lumen, Ctrl + H donne accès aux conversations. Les suggestions sont limitées à trois propositions distinctes.
+
+## WMA 15.7.1
+Les téléchargements Overwolf et AlecaFrame compressés en gzip sont décompressés avant le contrôle de signature Windows. Sélectionne AlecaFrame avec Overwolf pour installer les deux ensemble.

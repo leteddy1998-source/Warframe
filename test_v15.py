@@ -8,6 +8,29 @@ tmp=tempfile.TemporaryDirectory(dir=qa.HERE)
 os.environ['LOCALAPPDATA']=tmp.name
 M=qa.load_app()
 class V15(unittest.TestCase):
+    def test_overwolf_transfer(self):
+        def receive(b,size=None,limit=4096):
+            r=io.BytesIO(b);r.geturl=lambda:'https://download.overwolf.com/'
+            r.headers={'Content-Length':str(len(b) if size is None else size)}
+            f=io.BytesIO()
+            M.ow_receive158(r,f,Mock(),limit)
+            return f.getvalue()
+        data=b'MZ'+b'A'*1000
+        packed=M.gzip.compress(data)
+        self.assertEqual(receive(data),data)
+        self.assertEqual(receive(packed),data)
+        with self.assertRaises(ValueError):receive(packed,len(data))
+        with self.assertRaises(ValueError):receive(packed,limit=100)
+        with self.assertRaises(ValueError):receive(M.gzip.compress(b'<html>'))
+        with self.assertRaises(EOFError):receive(packed[:-4])
+    def test_overwolf_signature_required(self):
+        for aleca in (True,False):
+            r=io.BytesIO(M.gzip.compress(b'MZtest'))
+            r.geturl=lambda:'https://download.overwolf.com/'
+            r.headers={}
+            with patch.object(M.ur,'urlopen',return_value=r),patch.dict(M.os.environ,{'SystemRoot':'mock'}),patch.object(M.subprocess,'run',return_value=NS(returncode=42)) as ps:
+                self.assertIn('Signature Overwolf non validée',M.ow_install(Mock(),aleca))
+                ps.assert_called_once()
     def test_batch_plan(self):
         self.assertEqual(M.plan157({'gpu','aleca','ow','ocr'}),['aleca','ocr','gpu'])
         self.assertEqual(M.plan157({'ow'}),['ow'])
@@ -180,8 +203,8 @@ class V15(unittest.TestCase):
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.7.0 test"""\nx=1\n'
-        new=old.replace(b'15.7.0',b'15.7.1')
+        old=b'"""Warframe Market Assistant 15.7.1 test"""\nx=1\n'
+        new=old.replace(b'15.7.1',b'15.7.2')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -237,8 +260,8 @@ class V15(unittest.TestCase):
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 15.7.0 test"""\nx=1\n'
-        new=old.replace(b'15.7.0',b'15.7.1')
+        old=b'"""Warframe Market Assistant 15.7.1 test"""\nx=1\n'
+        new=old.replace(b'15.7.1',b'15.7.2')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -413,10 +436,10 @@ class V15(unittest.TestCase):
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.7.0 test"""\nx=1\n'
-        new=old.replace(b'15.7.0',b'15.7.1')
+        old=b'"""Warframe Market Assistant 15.7.1 test"""\nx=1\n'
+        new=old.replace(b'15.7.1',b'15.7.2')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.7.1'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'15.7.2'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)
