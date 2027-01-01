@@ -8,6 +8,38 @@ tmp=tempfile.TemporaryDirectory(dir=qa.HERE)
 os.environ['LOCALAPPDATA']=tmp.name
 M=qa.load_app()
 class V15(unittest.TestCase):
+    def test_versions159(self):
+        for v in (12,13,14):
+            with patch.object(M.sys,'version_info',(3,v)):
+                req=M.packages159('rapidocr-onnxruntime==1.4.4')
+                self.assertEqual(req,['rapidocr==3.10.1','onnxruntime'] if v>=13 else ['rapidocr-onnxruntime==1.4.4'])
+                self.assertIn('sympy',M.packages159('onnxruntime-directml'))
+    def test_errors159(self):
+        for raw,expected in [(b'No matching distribution found for numpy','numpy'),(b'no module named pip','pip absent'),(b'WinError 112','Espace'),(b'CERTIFICATE_VERIFY_FAILED','Certificat'),(b'WinError 5','refus')]:
+            t=M.error159(NS(stderr=raw,stdout=b'private path',returncode=1),'onnxruntime-directml')
+            self.assertIn(expected,t);self.assertNotIn('private path',t)
+    def test_modern159(self):
+        with tempfile.TemporaryDirectory(dir=tmp.name) as d,patch.object(M,'dir15',return_value=Path(d)),patch.object(M,'modern159',return_value=True):
+            for name in ('rapidocr','onnxruntime','numpy','cv2'):
+                f=M.vision159()/name;f.mkdir(parents=True);(f/'__init__.py').touch()
+            self.assertTrue(M.installed15())
+            self.assertEqual(M.dml15().parent,M.vision159())
+    def test_worker159(self):
+        with tempfile.TemporaryDirectory(dir=tmp.name) as d:
+            root=Path(d)
+            (root/'onnxruntime.py').write_text('def disable_telemetry_events(): pass')
+            (root/'cv2.py').write_text('def setNumThreads(n): pass')
+            (root/'rapidocr').mkdir()
+            (root/'rapidocr/__init__.py').write_text("""from types import SimpleNamespace as N
+class RapidOCR:
+    def __init__(self,params):
+        self.text_rec=None
+        assert params['EngineConfig.onnxruntime.use_dml']==False
+    def __call__(self,b):
+        return N(boxes=[N(tolist=lambda:[[0,0],[10,10]])],txts=['Nova'],scores=[.95])
+""")
+            result=subprocess.run([sys.executable,'-I','-c',M._OCR15,d,'cpu'],input=b'eA==\n',capture_output=True,check=True)
+            self.assertIn(b'Nova',result.stdout)
     def test_overwolf_transfer(self):
         def receive(b,size=None,limit=4096):
             r=io.BytesIO(b);r.geturl=lambda:'https://download.overwolf.com/'
@@ -203,8 +235,8 @@ class V15(unittest.TestCase):
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.7.1 test"""\nx=1\n'
-        new=old.replace(b'15.7.1',b'15.7.2')
+        old=b'"""Warframe Market Assistant 15.7.2 test"""\nx=1\n'
+        new=old.replace(b'15.7.2',b'15.7.3')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -260,8 +292,8 @@ class V15(unittest.TestCase):
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 15.7.1 test"""\nx=1\n'
-        new=old.replace(b'15.7.1',b'15.7.2')
+        old=b'"""Warframe Market Assistant 15.7.2 test"""\nx=1\n'
+        new=old.replace(b'15.7.2',b'15.7.3')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -359,6 +391,7 @@ class V15(unittest.TestCase):
             self.assertEqual(M.lumen_plan154(q),(0,50,50,1))
             self.assertEqual(M.lumen_space154(p,q),(10,10))
             self.assertFalse(M.ready154('ai',{},q))
+    @patch.object(M,'modern159',lambda:False)
     def test_ocr_installed(self):
         with tempfile.TemporaryDirectory(dir=tmp.name) as d,patch.object(M,'dir15',return_value=Path(d)):
             for name in ('rapidocr_onnxruntime','onnxruntime','numpy','cv2'):
@@ -436,10 +469,10 @@ class V15(unittest.TestCase):
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.7.1 test"""\nx=1\n'
-        new=old.replace(b'15.7.1',b'15.7.2')
+        old=b'"""Warframe Market Assistant 15.7.2 test"""\nx=1\n'
+        new=old.replace(b'15.7.2',b'15.7.3')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.7.2'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'15.7.3'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)
