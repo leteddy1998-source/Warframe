@@ -1,8 +1,18 @@
-# Warframe Market Assistant • 15.9.1
+# Warframe Market Assistant • 15.9.2
 
 [Télécharger le ZIP complet](https://github.com/leteddy1998-source/Warframe/archive/refs/heads/main.zip)
 
 Sous Windows avec Python 3.12 et Tkinter, extraire tout le ZIP dans un nouveau dossier accessible en écriture et double-cliquer sur **Warframe.pyw**. Ce seul fichier à ouvrir assemble la version locale au premier démarrage. Ne pas télécharger le lanceur GitHub isolément.
+
+## Utiliser la version 15.9.2
+
+La capture automatique de l’écran est supprimée. Les outils sont dans la fenêtre principale.
+
+- **Stock** — Ouvre une image ou colle une capture avec le bouton Coller. Chaque nouvelle quantité remplace la lecture précédente pour le même objet. Les objets absents de la capture restent enregistrés. Confirme les lignes marquées d’un point d’interrogation. Un nom seul ne donne aucune quantité disponible.
+- **Actualiser les ventes** — Connecte ton compte Market pour lire tes annonces personnelles. Les ventes masquées et les composants des sets réservent des unités. Utilise les filtres En vente, Pas en vente et Reste à vendre. Les exemplaires protégés et l’option Garder 1 réduisent le disponible.
+- **Fissures et outils** — Ouvre ou colle une capture des récompenses. Compare les ventes suggérées, les offres d’achat ou les ducats. Les récompenses proposées ne sont pas ajoutées au stock. L’onglet AlecaFrame permet de lier le relevé des reliques.
+
+Les anciennes notes ci-dessous décrivent des versions antérieures.
 
 ## Contrôle obligatoire
 Internet est nécessaire à chaque démarrage. WMA vérifie le catalogue signé, le numéro de version et l’empreinte du programme. Une version conforme s’ouvre directement. Une mise à jour disponible est téléchargée, vérifiée et installée. WMA se relance et contrôle le résultat avant ouverture. Si la vérification échoue, réessayer ou quitter. La vérification utilise cryptography via pip si nécessaire.
@@ -11,9 +21,9 @@ Internet est nécessaire à chaque démarrage. WMA vérifie le catalogue signé,
 Dans Téléchargements et Maintenance, cocher les composants à installer pour estimer le volume à télécharger et l’espace restant. Les boutons d’installation restent indépendants. Les modules communs sont dédupliqués. Voir [les hypothèses](DEMARRAGE.md).
 
 Projet indépendant. Le rendu Windows et les superpositions en jeu restent à vérifier.
-SHA-256 du programme assemblé en 15.9.1
+SHA-256 du programme assemblé en 15.9.2
 
-8e3e2f3de10df0d6bc8c95468680884f69455dc29c17b997c5b707d1f76178a7
+bad8f993cb08da53474f914424c4ec2cbe263d88033c46d14647fb703f96aeed
 
 ## Nouveautés 15.4
 Avant ouverture de la fenêtre principale, WMA teste le stockage et initialise ou contrôle la base de l’historique. Une erreur bloque l’ouverture. Python avec Tkinter doit être installé au préalable.

@@ -8,6 +8,93 @@ tmp=tempfile.TemporaryDirectory(dir=qa.HERE)
 os.environ['LOCALAPPDATA']=tmp.name
 M=qa.load_app()
 class V15(unittest.TestCase):
+    def test_account165(self):
+        order=dict(type='sell',itemId='1',id='sale',quantity=2,platinum=8,userId='abc',visible=False)
+        api=Mock(sync_ok=False,user_id='abc',private165=[order,order])
+        api.sync_orders.return_value=[]
+        self.assertEqual(M.stock_orders165(api),[order])
+        api.private165=None
+        with self.assertRaises(M.MarketError):M.stock_orders165(api)
+        api.sync_ok=True;api.sync_orders.return_value=[dict(order,userId='wrong')]
+        with self.assertRaises(M.MarketError):M.stock_orders165(api)
+    def test_stock_link165(self):
+        a=Mock(running=False,byid={'item':{'slug':'forma'}})
+        order=dict(id='sale',itemId='item',type='sell',quantity=2,visible=False,platinum=6)
+        a.api.sync_orders.return_value=[order,order]
+        a.api.sync_ok=True
+        a.job=lambda title,work,done:done(work())
+        v=a.vision;v.key.return_value='pc';v.busy=False
+        v.recalc=lambda:setattr(v,'held',M.v12_available({},a.byid,v.orders or [],False,set(),{})[0])
+        page=Mock(a=a,v=v,owner='pc')
+        M.Stock12.sync(page,True)
+        self.assertEqual(a.mine,[order])
+        self.assertEqual(v.held,{'forma':2})
+        self.assertEqual(M.state165(True,5,v.held['forma'],True,False,False),('En vente',3))
+    def test_orders165(self):
+        items={'1':dict(slug='a'),'2':dict(slug='kit_set')}
+        order=dict(type='sell',itemId='1',id='sale',quantity=2,visible=False)
+        orders=[order,dict(order),dict(order,id='buy',type='buy'),dict(order,id='past',closed=True)]
+        held,free,w=M.v12_available({'a':5},items,orders,False,set(),{})
+        self.assertEqual((held,free,w),({'a':2},{'a':3},[]))
+        self.assertEqual(len(M.market_index12(orders)['1','sell']),1)
+        self.assertEqual(M.state165(True,5,2,True,True,False),('En vente',2))
+        self.assertEqual(M.state165(True,5,0,False,False,False),('Pas en vente',5))
+        self.assertEqual(M.state165(False,5,0,False,False,False),('À vérifier',None))
+        orders.append(dict(order,id='set',itemId='2',quantity=1))
+        self.assertEqual(M.v12_available({'a':5},items,orders,True,set(),{'kit_set':{'a':2}})[1],{'a':0})
+        with self.assertRaises(ValueError):M.v12_available({'a':5},items,[order,dict(order,quantity=3)],False,set(),{})
+    def test_rewards165(self):
+        def row(t,x,y):return dict(text=t,x=x,y=y,boxes=[[x,y,120,18]])
+        rows=[row('Atlas Prime',15,40),row('Paris Prime',320,40),row('Châssis',15,65),row('Grip',320,65)]
+        self.assertEqual(M.rewards165(rows,{'atlasprimechassis':'a','parisprimegrip':'b'}),['a','b'])
+        v=Mock(keys=['a','b']);v.quote.side_effect={'a':(12,6),'b':(10,9)}.get
+        v.criterion.get.return_value='Vendre'
+        self.assertEqual(M.Vision12.best(v),{'a'})
+        v.criterion.get.return_value='Vendre vite'
+        self.assertEqual(M.Vision12.best(v),{'b'})
+    def test_embedded165(self):
+        self.assertFalse(hasattr(M,'v12_frame') or hasattr(M,'chat_ocr') or hasattr(M.Vision12,'start122'))
+        v=Mock(w=None);v.a.page='Stock'
+        with patch.object(M.tk,'Toplevel') as top:
+            M.Vision12.open(v,3)
+            v.a.show.assert_called_once_with('Outils')
+            self.assertEqual(v.a.tool_tab165,3)
+            top.assert_not_called()
+    def test_paste165(self):
+        import json,base64
+        png=b'\x89PNG\r\n\x1a\nillustration'
+        reply=NS(returncode=0,stdout=base64.b64encode(json.dumps([dict(text='Forma x 7')]).encode()))
+        with patch.object(M,'flag15',return_value=Path('missing165')),patch.dict(os.environ,{'SystemRoot':'mock'}),patch.object(M.subprocess,'run',side_effect=[NS(returncode=0,stdout=png),reply,NS(returncode=11,stdout=b'')]) as proc:
+            self.assertEqual(M.image165(None,{'forma':'f'})[0],{'f':7})
+            self.assertEqual(proc.call_args.kwargs['input'],png)
+            self.assertFalse(M.image165(None,{'forma':'f'})[0])
+    def test_grid165(self):
+        rows=[dict(text='12 24',boxes=[[45,50,20,20],[340,50,20,20]]),dict(text='Atlas Prime Forma',boxes=[[40,160,50,20],[100,160,55,20],[340,160,50,20]])]
+        lookup={'atlasprime':'a','forma':'f'}
+        self.assertEqual(M.inventory165(rows,lookup)[0],{'a':12,'f':24})
+        self.assertEqual(M.inventory165(rows[1:],lookup)[0],{})
+        self.assertEqual(M.inventory165(rows[1:],lookup,True)[0],{'a':0,'f':0})
+        self.assertEqual(M.inventory165([dict(text='Inventaire'),dict(text='Forma 12')],lookup)[0],{'f':12})
+    def test_persistence165(self):
+        with tempfile.TemporaryDirectory() as td:
+            f=object.__new__(M.Fusion122)
+            f.v=Mock(w=None,counts={},alias={'forma':'forma','atlasprime':'a'},path=Path(td)/'test.sqlite')
+            f.v.key.return_value='pc';f.a=Mock(stock_page=None);f.generation=0
+            f.reload()
+            rows=[dict(text=t) for t in ('Inventaire','Forma x 4','Atlas Prime')]
+            f.observe([r['text'] for r in rows],rows)
+            f.reload()
+            self.assertEqual({k:v[0] for k,v in f.seen.items()},{'forma':4,'a':0})
+            f.ingest165({'forma':0},True)
+            self.assertEqual(f.seen['forma'][0],4)
+            f.v.key.return_value='other';f.reload()
+            self.assertFalse(f.seen)
+    def test_image165(self):
+        import json,base64
+        reply=NS(returncode=0,stdout=base64.b64encode(json.dumps([dict(text='Forma x 7')]).encode()))
+        with patch.object(M,'flag15',return_value=Path('missing165')),patch.dict(os.environ,{'SystemRoot':'mock'}),patch.object(M.subprocess,'run',return_value=reply) as proc:
+            self.assertEqual(M.image165(__file__,{'forma':'f'})[0],{'f':7})
+            self.assertEqual(proc.call_args.kwargs['env']['LUMEN_CAPTURE'],__file__)
     def test_partial164(self):
         import struct,base64,json
         raw=struct.pack('<I',85)+b''.join(struct.pack('<BB3sI',0,0,('A'+str(i)).encode(),2) for i in range(1,85))
@@ -23,6 +110,7 @@ class V15(unittest.TestCase):
         rows=[row('Inventaire / Tous',10,10,200),row('12',40,80,25),row('Atlas Prime',45,185,120),row('Châssis',65,209,80),row('4x',305,80,20),row('Forma',320,186,95)]
         f=Mock(profile='pc',previous={},seen={},accepted={})
         f.v.key.return_value='pc';f.v.alias={'atlasprimechassis':'atlas','forma':'forma'};f.v.counts={}
+        f.ingest165=lambda found,manual:M.Fusion122.ingest165(f,found,manual)
         for i in range(3):M.Fusion122.observe(f,[r['text'] for r in rows],rows)
         self.assertEqual({k:v[0] for k,v in f.seen.items()},{'atlas':12,'forma':4})
         f.save.assert_called_once()
@@ -94,11 +182,8 @@ class V15(unittest.TestCase):
             names=[x for x in labels if '   /   ' in x]
             self.assertEqual(len(names),len(set(names)))
             def click(name):buttons[1+names.index(name)].configure.call_args.kwargs['command']()
-            click('Vision   /   Fissures et inventaire')
-            a.fusion.toggle.assert_called_once();a.fusion.toggle_chat.assert_not_called()
-            click('Messages   /   MP visibles')
-            a.fusion.toggle_chat.assert_called_once()
-            click('Vision   /   Vision ONNX');tabs.select.assert_called_once_with(2)
+            self.assertFalse(any('MP visibles' in n or 'Fissures et inventaire' in n for n in names))
+            click('Captures   /   OCR ONNX');tabs.select.assert_called_once_with(2)
     def test_lumen_suspend161(self):
         q=Mock(mode='Éco',busy=False,busy_answer=False,semantic=True)
         M.flip_lumen161(q,'mode');self.assertEqual(q.mode,'Atlas seul')
@@ -363,8 +448,9 @@ class RapidOCR:
         v.a.api.item_offers.return_value=[]
         v.events=M.queue.Queue();v.note=Mock();v.refresh=Mock();v.save=Mock()
         def fake(fn,done):
+            v.request+=1
             res=fn(lambda:False)
-            tag,i,cb,pair,err=v.events.get_nowait();self.assertEqual((tag,i),(3,1))
+            tag,i,cb,pair,err=v.events.get_nowait();self.assertEqual((tag,i),(3,0))
             cb(pair);self.assertEqual(list(v.prices),['a'])
             done(res);self.assertEqual(list(v.prices),['a','b'])
         v.task=fake
@@ -376,8 +462,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.9.1 test"""\nx=1\n'
-        new=old.replace(b'15.9.1',b'15.9.2')
+        old=b'"""Warframe Market Assistant 15.9.2 test"""\nx=1\n'
+        new=old.replace(b'15.9.2',b'15.9.3')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -433,8 +519,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 15.9.1 test"""\nx=1\n'
-        new=old.replace(b'15.9.1',b'15.9.2')
+        old=b'"""Warframe Market Assistant 15.9.2 test"""\nx=1\n'
+        new=old.replace(b'15.9.2',b'15.9.3')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -610,10 +696,10 @@ class RapidOCR:
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.9.1 test"""\nx=1\n'
-        new=old.replace(b'15.9.1',b'15.9.2')
+        old=b'"""Warframe Market Assistant 15.9.2 test"""\nx=1\n'
+        new=old.replace(b'15.9.2',b'15.9.3')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.9.2'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'15.9.3'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)
