@@ -317,7 +317,9 @@ class NavigationV14(unittest.TestCase):
         with patch.object(M.tk,'Menubutton'),patch.object(M.tk,'Menu'),patch.object(M.tk,'BooleanVar'):
             menu=M.v14_settings(a,Mock())
             labels=[c.kwargs['label'] for c in menu.add_command.call_args_list]
-            self.assertEqual(len(set(labels)),12)
+            self.assertEqual(len(set(labels)),15)
+            self.assertEqual(len(labels),len(set(labels)))
+            self.assertIn('Affichage et mémoire',labels)
             self.assertIn('Modules',labels)
             self.assertEqual(menu.add_checkbutton.call_count,2)
             a.sound_var.get.return_value=False;a.toggle_sound();self.assertFalse(a.sound.enabled)

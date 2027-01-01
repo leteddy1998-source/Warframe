@@ -1,0 +1,190 @@
+"""Non-régression V17. Profils temporaires et faux Market sans connexion."""
+import tempfile,unittest,os,json,base64,time,io
+from pathlib import Path
+from unittest.mock import patch,Mock
+from types import SimpleNamespace as NS
+import test_hors_ligne as qa
+tmp=tempfile.TemporaryDirectory(dir=qa.HERE)
+os.environ['LOCALAPPDATA']=tmp.name
+M=qa.load_app()
+
+def order(i):
+    return dict(id=i,itemId=i,type='sell',platinum=8,quantity=3,perTrade=1,visible=True,createdAt='2026-01-03T11:00:00Z')
+
+def sale(i):
+    return (order(i),i,1,8,{i:1})
+
+class Evolution(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory(dir=tmp.name)
+        self.addCleanup(self.tmp.cleanup)
+        folder=Path(self.tmp.name)
+        self.guard=patch.object(M,'history_path',return_value=folder/'db.sqlite')
+        self.guard.start();self.addCleanup(self.guard.stop)
+        a=self.a=M.App.__new__(M.App)
+        a.root=Mock();a.content=Mock();a.running=False;a.page='Messages';a.browse_platform=lambda:'pc'
+        a.api=NS(token='fictif',user_id='123',user='test',sync_ok=True,sync_rows=[order('a'),order('b')])
+        a.mine=list(a.api.sync_rows)
+        a.status=Mock();a.history=M.History(folder/'db.sqlite');self.addCleanup(a.history.db.close)
+        a.vision=M.Vision12(a);a.origin=Mock();a.fusion=M.Fusion122(a)
+        a.byslug=a.byid={s:{'id':s,'slug':s} for s in 'ab'}
+        v=a.vision;v.orders=list(a.mine);v.synced=time.time();v.match167=True;v.locked=set()
+        a.fusion.accepted={s:[5,int(time.time())] for s in 'ab'}
+        a.fusion.save();v.recalc()
+        def fake(o,q):
+            a.api.close_verified17=True
+            a.api.sync_rows=[dict(row,quantity=row['quantity']-q) if row['id']==o['id'] else row for row in a.api.sync_rows]
+            return dict(id='tx-'+o['id'],originId=o['id'],createdAt='2026-01-03T13:00:00Z')
+        a.api.close_checked=Mock(side_effect=fake)
+        a.job=lambda msg,task,done:done(task())
+    def test_scoped(self):
+        a=self.a;self.assertTrue(M.log17(a,'reply','fr','Test'))
+        self.assertEqual(M.rows17(a,'reply')[0][2],'Test')
+        a.api.user_id='x';self.assertFalse(M.rows17(a,'reply'))
+        a.vision.reset();self.assertFalse(M.rows17(a,'reply'))
+    def test_two_sales_one_trade(self):
+        a=self.a
+        M.commit17(a,'test',[sale('a'),sale('b')])
+        self.assertEqual(len(a.history.profit_rows('test')),2)
+        self.assertEqual(len(M.rows17(a,'sold')),2)
+        self.assertEqual(M.rows17(a,'sold')[0][2]['delay'],7200)
+        self.assertEqual([x[0] for x in a.fusion.accepted.values()],[4,4])
+        a.fusion.reload();self.assertEqual(a.fusion.accepted['b'][0],4)
+        a.history.init_trades()
+        self.assertEqual(a.history.db.execute('select count(*) from atlas_trades').fetchone()[0],1)
+    def test_no_retry(self):
+        a=self.a;a.api.close_checked.side_effect=TimeoutError()
+        M.commit17(a,'test',[sale('a'),sale('b')])
+        self.assertEqual(a.api.close_checked.call_count,1)
+        self.assertEqual(a.history.profit_rows('test'),[])
+        self.assertEqual(a.fusion.accepted['a'][0],5)
+    def test_partial(self):
+        a=self.a;fake=a.api.close_checked.side_effect
+        def second(o,q):
+            if o['id']=='b':raise TimeoutError()
+            return fake(o,q)
+        a.api.close_checked.side_effect=second
+        M.commit17(a,'test',[sale('a'),sale('b')])
+        self.assertEqual(len(a.history.profit_rows('test')),1)
+        self.assertEqual([n for n,_ in a.fusion.accepted.values()],[4,5])
+    def test_account_changed(self):
+        self.a.api.user_id='other'
+        M.commit17(self.a,'test',[sale('a')]);self.a.api.close_checked.assert_not_called()
+    def test_bad_reply(self):
+        a=self.a;a.api.close_checked.side_effect=lambda *x:dict(id='tx',originId='other')
+        M.commit17(a,'test',[sale('a')])
+        self.assertEqual(a.history.profit_rows('test'),[])
+    def test_lot(self):
+        lot=dict(order('a'),quantity=6,perTrade=3)
+        self.assertEqual(M.check17([(lot,'a',6,16,{'a':1})],{'a':6}),16)
+        with self.assertRaises(ValueError):M.check17([(lot,'a',2,16,{'a':1})],{'a':6})
+    def test_shared_parts(self):
+        with self.assertRaises(ValueError):M.check17([sale('a'),(order('b'),'b',1,5,{'a':2})],{'a':2})
+    def test_duplicate(self):
+        with self.assertRaises(ValueError):M.check17([sale('a')]*2,{'a':10})
+    def test_empty(self):
+        with self.assertRaises(ValueError):M.check17([],{})
+    def test_unverified(self):
+        with self.assertRaises(ValueError):M.check17([sale('a')],{'a':None})
+    def test_limits(self):
+        for q in (True,0,-1,4,1.1):
+            with self.assertRaises(ValueError):M.check17([(order('a'),'a',q,9,{'a':1})],{'a':10})
+    def test_aliases(self):
+        self.assertEqual(M.requests17(['WTB Nova Prime for 10p','WTB Nova Prime for 11p','WTS Nova Prime for 20p'],{'novaprime':'nova'}),{('nova',None):10})
+    def test_totals(self):
+        day=M.datetime(2026,1,31).date()
+        with patch.object(M,'local_day',side_effect=lambda d:d):
+            res,items,days=M.totals17([('A',1,8,(day-M.timedelta(days=n)).isoformat(),'Market') for n in [0,1,6,7,14,29,30,-1]],day)
+        self.assertEqual((res[1,False],res[7,False],res[7,True],res[30,False],items['A']),(8,24,8,48,6))
+    def test_kinds(self):
+        for lines,kind in [(['Inventaire','Lith A1'],'Stock'),(['Choisissez une récompense'],'Fissure'),(['Axi B12'],'Relique'),(['+70% feu','-10 % vitesse'],'Riven'),(['Nova Prime'],'')]:
+            self.assertEqual(M.classify17(lines),kind)
+    def test_singles(self):
+        lines=[dict(text='Forma',x=120,y=300,boxes=[[120,300,75,25]])]
+        implicit=set();found,_=M.inventory165(lines,{'forma':'f'},True,implicit)
+        self.assertEqual(M.merge170([found],implicit)[0],{'f':1})
+    def test_dual(self):
+        def proc(t):return NS(returncode=0,stdout=base64.b64encode(json.dumps([dict(text=t)]).encode()))
+        with patch.object(M,'flag15',return_value=Path(__file__)),patch.dict(os.environ,{'SystemRoot':'mock'}),patch.object(M._reader15,'read',return_value=[dict(text='Forma x 3')]),patch.object(M.subprocess,'run',return_value=proc('Forma x 7')):
+            ev={};self.assertEqual(M.image165(b'fake',{'forma':'f'},evidence=ev)[0],{'f':0})
+            self.assertEqual(ev['engine'],'ONNX+Windows')
+    def test_disagree_relic(self):
+        with patch.object(M,'flag15',return_value=Path(__file__)),patch.object(M,'winrows17',return_value=[dict(text='Lith A2')]),patch.object(M._reader15,'read',return_value=[dict(text='Lith A1')]):
+            self.assertTrue(M.read17(b'nodata')[2])
+    def test_paste_text(self):
+        self.a.root.grab_current.return_value=None
+        with patch.object(M,'lumen_image_clip',return_value=False):self.assertIsNone(M.paste17(self.a))
+    def test_cards(self):
+        from PIL import Image
+        im=Image.new('RGB',(800,410),'black');b=io.BytesIO();im.save(b,'PNG')
+        self.assertEqual(set(M.preview17(b.getvalue(),[('a',100,260,125,24),('b',430,260,125,24)])),{'a','b'})
+        self.assertTrue(M.focus17(b.getvalue()).startswith(b'\x89PNG'))
+    def test_remembered_listing(self):
+        a=self.a;v=a.vision
+        a.fusion.accepted['c']=[1,int(time.time())]
+        M.observe17(v)
+        with M.sqlite3.connect(v.path) as db:db.execute('update observed17 set first=1')
+        v.orders=[];v.recalc()
+        self.assertEqual(M.forgotten17(v),{'c'})
+        a.api.sync_ok=False;self.assertEqual(M.forgotten17(v),set())
+    def test_partial_readback(self):
+        a=self.a;fake=a.api.close_checked.side_effect
+        def uncertain(o,q):
+            tx=fake(o,q);a.api.close_verified17=False;return tx
+        a.api.close_checked.side_effect=uncertain
+        M.commit17(a,'test',[sale('a'),sale('b')])
+        self.assertEqual(a.api.close_checked.call_count,1)
+        self.assertEqual([x[0] for x in a.fusion.accepted.values()],[4,5])
+    def test_three_pastes_and_sale(self):
+        a=self.a;v=a.vision;a.page='Stock';v.alias={'forma':'a'}
+        a.stock_page=Mock();a.stock_page.valid.return_value=True
+        v.task=lambda fn,done:done(fn(lambda:False))
+        v.note=Mock()
+        def sync(_):
+            v.orders=a.mine;v.synced=time.time();v.recalc()
+        a.stock_page.sync.side_effect=sync
+        def read(p,lookup,evidence):
+            evidence['digest']='same';return {'a':6},'test'
+        with patch.object(M,'image165',side_effect=read),patch.object(a.fusion,'redraw_stock'):
+            for i in range(3):v.stock_image165(True);self.assertEqual(a.fusion.available('a'),3)
+            M.sold173(a,v.key(),'sale1',{'a':1},1)
+            self.assertEqual(a.fusion.accepted['a'][0],5)
+            v.stock_image165(True)
+            self.assertIn('a',a.fusion.seen)
+            self.assertIsNone(a.fusion.available('a'))
+    def test_twenty(self):
+        def read(p,lookup,evidence):
+            return {'a':6,'item'+str(p):1},'ok'
+        with patch.object(M,'image165',side_effect=read):
+            result=M.batch16(list(range(20)),{},None,'x',lambda:False)
+        self.assertEqual(len(result[0]),21)
+        self.assertEqual(result[0]['a'],6)
+    def test_paste_relic(self):
+        a=self.a;v=a.vision;a.root.grab_current.return_value=None
+        v.w=True;v.open=Mock();v.relicquery=Mock();v.note=Mock();v.report=Mock()
+        v.task=lambda fn,done:done(fn(lambda:False))
+        with patch.object(M,'lumen_image_clip',return_value=True),patch.object(M,'clip17',return_value=b'png'),patch.object(M,'read17',return_value=(['Lith A1 Radieuse'],'test',False)):
+            M.paste17(a)
+        v.relicquery.set.assert_called_once_with('Lith A1')
+        self.assertIn('Radieuse',v.report.call_args.args[1])
+    def test_conflict_profile(self):
+        a=self.a;v=a.vision;v.alias={'forma':'a'}
+        def run(fn,done):
+            res=fn(lambda:False);a.api.user_id='other';v.reset();done(res)
+        v.task=run
+        with patch.object(M,'image165',return_value=({'a':10},'test')):
+            v.stock_image165(True)
+        self.assertEqual(a.fusion.accepted['a'][0],5)
+    def test_panels(self):
+        a=self.a;a.root.grab_current.return_value=None
+        a.atlas_repository=NS(index={'records':{'a':dict(category='Ressources',name='Forma'),'b':dict(category='Armes',name='Paris')}})
+        a.wf_journal=Mock();a.wf_journal.valid.return_value=False
+        a.nav={};a.tree=Mock();a.tree.return_value.get_children.return_value=();a.thumbs=Mock();a.origin.db=None
+        a.catalogue_images=lambda m:[];a.font17=0;a.cpu156=NS(recent=0,playing=False)
+        with patch.object(M,'tk') as tk,patch.object(M,'ttk'),patch.object(M,'menu166'):
+            tk.StringVar.return_value.get.return_value='';tk.BooleanVar.return_value.get.return_value=False
+            for fn in (M.money17,M.gallery17,M.timeline17,M.search17,M.past17,M.preference17):
+                fn(a);self.assertIsNotNone(a.panel17);a.panel17.close()
+            M.search17(a,'Maîtrise');M.search17(a,'Ressources')
+            a.panel17.close()
+if __name__=='__main__':unittest.main(verbosity=2)
