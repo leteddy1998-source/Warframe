@@ -1,0 +1,13 @@
+*.pem
+*.key
+*.pfx
+.env*
+*.sqlite*
+*.db*
+*.bak*
+*.log
+__pycache__/
+*.pyc
+Options15*/
+LumenAI/
+canal_wma.json
