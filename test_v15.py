@@ -8,6 +8,24 @@ tmp=tempfile.TemporaryDirectory(dir=qa.HERE)
 os.environ['LOCALAPPDATA']=tmp.name
 M=qa.load_app()
 class V15(unittest.TestCase):
+    def test_stack170(self):
+        lookup={'forma':'f','forma2':'alt'}
+        for text,n in [('x12 Forma',12),('Forma×3',3),('Forma x 1 234',1234),('Forma x 4',4)]:
+            self.assertEqual(M.inventory165([dict(text=text)],lookup,True)[0],{'f':n})
+        self.assertEqual(M.inventory165([dict(text='Forma 2')],lookup,True)[0],{'alt':0})
+        self.assertEqual(M.merge170([{'a':0,'b':5,'c':10},{'a':3,'b':5,'c':18}])[0],{'a':3,'b':5,'c':0})
+    def test_cards170(self):
+        rows=[dict(text=t,boxes=[[x,y,w,18]]) for t,x,y,w in [('Atlas Pr1me',20,30,160),('Châssis',66,55,68),('Paris Prime',260,30,120),('Grip',300,55,40)]]
+        a=M.cards170(rows,{'atlasprimechassis':'a','parisprimegrip':'b'})
+        self.assertEqual(M.compare_cards170([a,[(319,18,'b')]])[0],['a','b'])
+        self.assertEqual(M.compare_cards170([a,[(320,18,'c')]])[0],['a'])
+        self.assertIn('SetColorMatrix',M.win168(True))
+    def test_disagree170(self):
+        import json,base64
+        def reply(t):return NS(returncode=0,stdout=base64.b64encode(json.dumps([dict(text=t)]).encode()))
+        with patch.object(M,'flag15',return_value=Path('missing170')),patch.dict(os.environ,{'SystemRoot':'mock'}),patch.object(M.subprocess,'run',side_effect=[reply('Forma x 7'),reply('Forma x 1'),reply('Forma'),reply('Forma x 9')]):
+            self.assertEqual(M.image165(__file__,{'forma':'f'})[0],{'f':0})
+            self.assertEqual(M.image165(__file__,{'forma':'f'})[0],{'f':9})
     def test_union169(self):
         import time
         def order(k,**kw):
@@ -121,10 +139,10 @@ class V15(unittest.TestCase):
         png=NS(returncode=0,stdout=b'\x89PNGimage')
         ok=NS(returncode=0,stdout=base64.b64encode(json.dumps([dict(text='Forma x 7')]).encode()))
         fail=NS(returncode=1,stdout=b'')
-        with patch.object(M,'flag15',return_value=Path('missing167')),patch.dict(os.environ,{'SystemRoot':'mock'}),patch.object(M.time,'sleep'),patch.object(M.subprocess,'run',side_effect=[png,ok,png,ok,png,fail,ok,png,fail,fail,png,ok]) as proc:
+        with patch.object(M,'flag15',return_value=Path('missing167')),patch.dict(os.environ,{'SystemRoot':'mock'}),patch.object(M.time,'sleep'),patch.object(M.subprocess,'run',side_effect=[png,ok,ok,png,ok,ok,png,fail,ok,png,fail,fail,png,ok,ok]) as proc:
             for i in range(3):self.assertEqual(M.image165(None,{'forma':'f'})[0],{'f':7})
-            self.assertEqual(proc.call_args_list[5].kwargs['input'],proc.call_args_list[6].kwargs['input'])
-            self.assertNotEqual(proc.call_args_list[5].args[0][-1],proc.call_args_list[6].args[0][-1])
+            self.assertEqual(proc.call_args_list[7].kwargs['input'],proc.call_args_list[8].kwargs['input'])
+            self.assertNotEqual(proc.call_args_list[7].args[0][-1],proc.call_args_list[8].args[0][-1])
             self.assertFalse(M.image165(None,{'forma':'f'})[0])
             self.assertEqual(M.image165(None,{'forma':'f'})[0],{'f':7})
     def test_paste166(self):
@@ -219,7 +237,7 @@ class V15(unittest.TestCase):
         import json,base64
         png=b'\x89PNG\r\n\x1a\nillustration'
         reply=NS(returncode=0,stdout=base64.b64encode(json.dumps([dict(text='Forma x 7')]).encode()))
-        with patch.object(M,'flag15',return_value=Path('missing165')),patch.dict(os.environ,{'SystemRoot':'mock'}),patch.object(M.subprocess,'run',side_effect=[NS(returncode=0,stdout=png),reply,NS(returncode=11,stdout=b'')]) as proc:
+        with patch.object(M,'flag15',return_value=Path('missing165')),patch.dict(os.environ,{'SystemRoot':'mock'}),patch.object(M.subprocess,'run',side_effect=[NS(returncode=0,stdout=png),reply,reply,NS(returncode=11,stdout=b'')]) as proc:
             self.assertEqual(M.image165(None,{'forma':'f'})[0],{'f':7})
             self.assertEqual(proc.call_args.kwargs['input'],png)
             self.assertFalse(M.image165(None,{'forma':'f'})[0])
@@ -250,7 +268,7 @@ class V15(unittest.TestCase):
         reply=NS(returncode=0,stdout=base64.b64encode(json.dumps([dict(text='Forma x 7')]).encode()))
         with patch.object(M,'flag15',return_value=Path('missing165')),patch.dict(os.environ,{'SystemRoot':'mock'}),patch.object(M.subprocess,'run',return_value=reply) as proc:
             self.assertEqual(M.image165(__file__,{'forma':'f'})[0],{'f':7})
-            self.assertEqual(proc.call_args.kwargs['env']['LUMEN_CAPTURE'],__file__)
+            self.assertEqual(proc.call_args.kwargs['env']['LUMEN_CAPTURE'],'')
     def test_stock164(self):
         def row(t,x,y,w):return dict(text=t,x=x,y=y,boxes=[[x,y,w,20]])
         rows=[row('Inventaire / Tous',10,10,200),row('12',40,80,25),row('Atlas Prime',45,185,120),row('Châssis',65,209,80),row('4x',305,80,20),row('Forma',320,186,95)]
@@ -488,8 +506,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.9.6 test"""\nx=1\n'
-        new=old.replace(b'15.9.6',b'15.9.7')
+        old=b'"""Warframe Market Assistant 15.9.7 test"""\nx=1\n'
+        new=old.replace(b'15.9.7',b'15.9.8')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -545,8 +563,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 15.9.6 test"""\nx=1\n'
-        new=old.replace(b'15.9.6',b'15.9.7')
+        old=b'"""Warframe Market Assistant 15.9.7 test"""\nx=1\n'
+        new=old.replace(b'15.9.7',b'15.9.8')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -712,10 +730,10 @@ class RapidOCR:
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.9.6 test"""\nx=1\n'
-        new=old.replace(b'15.9.6',b'15.9.7')
+        old=b'"""Warframe Market Assistant 15.9.7 test"""\nx=1\n'
+        new=old.replace(b'15.9.7',b'15.9.8')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.9.7'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'15.9.8'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)
