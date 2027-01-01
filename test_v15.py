@@ -8,6 +8,42 @@ tmp=tempfile.TemporaryDirectory(dir=qa.HERE)
 os.environ['LOCALAPPDATA']=tmp.name
 M=qa.load_app()
 class V15(unittest.TestCase):
+    def test_batch_plan(self):
+        self.assertEqual(M.plan157({'gpu','aleca','ow','ocr'}),['aleca','ocr','gpu'])
+        self.assertEqual(M.plan157({'ow'}),['ow'])
+    def test_batch_click(self):
+        a=Mock(startup_window=None,login_in_progress=False,auto_login_pending=False,installing_french=False,pending15=False,qengine=None)
+        a.vision.key.return_value=a.fusion.profile='test'
+        a.fusion.downloading=False;a.wf_journal.ow_job=None
+        preview=Mock(return_value=True);preview.chosen.return_value={'aleca'}
+        with patch.object(M,'tk') as tk,patch.object(M,'ttk'),patch.object(M,'space153',return_value=(Mock(),Mock(),preview)),patch.object(M,'models153',return_value={'ow':(1,2),'aleca':(1,2)}),patch.object(M,'messagebox') as box,patch.object(M.shutil,'disk_usage',return_value=NS(free=200)):
+            w=tk.Toplevel.return_value
+            w.winfo_screenwidth.return_value=w.winfo_screenheight.return_value=900
+            w.winfo_reqwidth.return_value=w.winfo_reqheight.return_value=600
+            M.startup_center(a)
+            preview.notify({'aleca'})
+            a.button.return_value.configure.assert_called_with(text='Installer et continuer')
+            a.button.call_args_list[0].args[2]()
+            a.fusion.install.assert_called_once_with(w)
+            w.destroy.assert_not_called()
+            w.after.call_args.args[1]()
+            preview.refresh.assert_called_once()
+            w.destroy.assert_not_called()
+    def test_lumen_unique157(self):
+        rows=[('history','A','','old'),('atlas','Nova','',''),('question','NOVA','',''),('atlas','Paris','',''),('atlas','Frost','',''),('atlas','Volt','','')]
+        self.assertEqual([r[1] for r in M.unique157(rows)],['Nova','Paris','Frost'])
+    def test_lumen_replace157(self):
+        h=Mock(search_timer='old')
+        M.AtlasHub.submit157(h)
+        h.recall.hide.assert_called_once()
+        h.root.after_cancel.assert_called_once_with('old')
+        h.entry.selection_range.assert_called_once_with(0,'end')
+        self.assertIsNone(h.search_timer)
+    def test_lumen_empty157(self):
+        h=Mock(closed=False);h.query.get.return_value=''
+        r=NS(h=h,hide=Mock())
+        M.SearchRecall.schedule(r)
+        r.hide.assert_called_once();h.root.after.assert_not_called()
     def test_aleca_confirm(self):
         host=Mock()
         f=NS(downloading=False)
@@ -18,11 +54,11 @@ class V15(unittest.TestCase):
             dl.assert_not_called()
     def test_aleca_follow(self):
         host=Mock();f=NS(downloading=False,a=Mock())
-        with patch.object(M,'ow_installed',return_value=False),patch.object(M,'os',NS(name='nt')),patch.object(M,'messagebox') as box,patch.object(M,'ow_install',return_value='Refus Windows'),patch.object(M.threading,'Thread',side_effect=lambda target,**kw:NS(start=target)):
+        with patch.object(M,'ow_installed',return_value=False),patch.object(M,'os',NS(name='nt')),patch.object(M,'messagebox') as box,patch.object(M.webbrowser,'open'),patch.object(M,'ow_install',return_value='Refus Windows'),patch.object(M.threading,'Thread',side_effect=lambda target,**kw:NS(start=target)):
             M.Fusion122.install(f,host)
             self.assertFalse(f.downloading)
             self.assertEqual(f.install_status,'Refus Windows')
-            box.showwarning.assert_called_once()
+            self.assertEqual(box.askyesno.call_count,2)
     def test_aleca_wait(self):
         with patch.object(M,'ow_installed',return_value=True),patch.object(M,'aleca154',side_effect=[False]*7+[True]),patch.object(M.time,'sleep') as sleep:
             self.assertIn('détectés',M.wait_aleca(Mock()))
@@ -144,8 +180,8 @@ class V15(unittest.TestCase):
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.6.1 test"""\nx=1\n'
-        new=old.replace(b'15.6.1',b'15.6.2')
+        old=b'"""Warframe Market Assistant 15.7.0 test"""\nx=1\n'
+        new=old.replace(b'15.7.0',b'15.7.1')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -201,8 +237,8 @@ class V15(unittest.TestCase):
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 15.6.1 test"""\nx=1\n'
-        new=old.replace(b'15.6.1',b'15.6.2')
+        old=b'"""Warframe Market Assistant 15.7.0 test"""\nx=1\n'
+        new=old.replace(b'15.7.0',b'15.7.1')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -377,10 +413,10 @@ class V15(unittest.TestCase):
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.6.1 test"""\nx=1\n'
-        new=old.replace(b'15.6.1',b'15.6.2')
+        old=b'"""Warframe Market Assistant 15.7.0 test"""\nx=1\n'
+        new=old.replace(b'15.7.0',b'15.7.1')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.6.2'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'15.7.1'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)

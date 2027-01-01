@@ -1,4 +1,4 @@
-# Warframe Market Assistant • 15.6.1
+# Warframe Market Assistant • 15.7.0
 
 [Télécharger le ZIP complet](https://github.com/leteddy1998-source/Warframe/archive/refs/heads/main.zip)
 
@@ -8,12 +8,12 @@ Sous Windows avec Python 3.12 et Tkinter, extraire tout le ZIP dans un nouveau d
 Internet est nécessaire à chaque démarrage. WMA vérifie le catalogue signé, le numéro de version et l’empreinte du programme. Une version conforme s’ouvre directement. Une mise à jour disponible est téléchargée, vérifiée et installée. WMA se relance et contrôle le résultat avant ouverture. Si la vérification échoue, réessayer ou quitter. La vérification utilise cryptography via pip si nécessaire.
 
 ## Espace disque au démarrage
-Dans Téléchargements et Maintenance, cocher des composants pour simuler le volume à télécharger et l’espace restant. Les boutons d’installation restent indépendants. Les modules communs sont dédupliqués. Voir [les hypothèses](DEMARRAGE.md).
+Dans Téléchargements et Maintenance, cocher les composants à installer pour estimer le volume à télécharger et l’espace restant. Les boutons d’installation restent indépendants. Les modules communs sont dédupliqués. Voir [les hypothèses](DEMARRAGE.md).
 
 Projet indépendant. Le rendu Windows et les superpositions en jeu restent à vérifier.
-SHA-256 du programme assemblé en 15.6.1
+SHA-256 du programme assemblé en 15.7.0
 
-d1b3a827f69167a8f89327749db9cf9664ac2cf440953f0cfe55487ea8b8c5bc
+30c90858a53c7b9645863178581b5a9f492baa23241007a9c8d15d8ff85d79ff
 
 ## Nouveautés 15.4
 Avant ouverture de la fenêtre principale, WMA teste le stockage et initialise ou contrôle la base de l’historique. Une erreur bloque l’ouverture. Python avec Tkinter doit être installé au préalable.
@@ -26,5 +26,6 @@ Lumen démarre son moteur de réponse à la demande. La première réponse peut 
 ## Nouveautés 15.6
 Maintenance indique la charge CPU récente de WMA et des processus enfants associés sous Windows, ou du processus principal seul en cas de repli. La fenêtre affiche les moyennes sur les cinq dernières minutes hors réponses IA, après 30 secondes par catégorie. Rouvrir le diagnostic pour actualiser. La lecture Vision ralentit si la charge augmente. Le préchargement des images réduit sa file en arrière-plan. Les objectifs de 5 % au repos et 10 % en jeu restent à vérifier sur la machine cible.
 
-## AlecaFrame 15.6.1
-Dans Téléchargements, cliquer sur Installer puis confirmer. Le suivi reste visible et la détection attend jusqu’à dix minutes. Le bouton Site officiel ouvre la fiche Overwolf. La case sert uniquement à estimer l’espace.
+
+## WMA 15.7
+Coche les composants puis clique sur Installer et continuer. Confirme les demandes des installateurs. Les étapes non détectées restent sélectionnées. AlecaFrame inclut Overwolf. La configuration du connecteur privé demande un accès développeur distinct. Pour WebView2, termine sur la page Microsoft puis relance la vérification. Pour Lumen, Ctrl + H donne accès aux conversations. Les suggestions sont limitées à trois propositions distinctes.
