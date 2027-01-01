@@ -373,7 +373,16 @@ class NavigationV14(unittest.TestCase):
             w.winfo_reqwidth.return_value=w.winfo_reqheight.return_value=600
             M.startup_center(a)
             calls=a.button.call_args_list
-            self.assertEqual(len(calls),16)
+            self.assertEqual(len(calls),17)
+            idx=next(i for i,c in enumerate(calls) if c.args[1]=='Site officiel ↗')
+            with patch.object(M.webbrowser,'open') as browser:
+                calls[idx].args[2]()
+                browser.assert_called_once_with(M.ALECA_PAGE)
+            a.auto_login_pending=True
+            calls[idx+1].args[2]()
+            a.fusion.install.assert_called_once_with(w)
+            w.withdraw.assert_not_called()
+            a.auto_login_pending=False
             calls[0].args[2]();a.fusion.toggle.assert_not_called();a.install_local_french.assert_not_called()
             calls[1].args[2]();a.fusion.toggle.assert_called_once();a.fusion.toggle_chat.assert_not_called()
             calls[2].args[2]();a.fusion.toggle_chat.assert_called_once()

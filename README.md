@@ -1,4 +1,4 @@
-# Warframe Market Assistant • 15.6.0
+# Warframe Market Assistant • 15.6.1
 
 [Télécharger le ZIP complet](https://github.com/leteddy1998-source/Warframe/archive/refs/heads/main.zip)
 
@@ -11,9 +11,9 @@ Internet est nécessaire à chaque démarrage. WMA vérifie le catalogue signé,
 Dans Téléchargements et Maintenance, cocher des composants pour simuler le volume à télécharger et l’espace restant. Les boutons d’installation restent indépendants. Les modules communs sont dédupliqués. Voir [les hypothèses](DEMARRAGE.md).
 
 Projet indépendant. Le rendu Windows et les superpositions en jeu restent à vérifier.
-SHA-256 du programme assemblé en 15.6.0
+SHA-256 du programme assemblé en 15.6.1
 
-27cc4d02bb930436b18c5063e53201f6dd8283032c71892a9567e6328eefdacc
+d1b3a827f69167a8f89327749db9cf9664ac2cf440953f0cfe55487ea8b8c5bc
 
 ## Nouveautés 15.4
 Avant ouverture de la fenêtre principale, WMA teste le stockage et initialise ou contrôle la base de l’historique. Une erreur bloque l’ouverture. Python avec Tkinter doit être installé au préalable.
@@ -25,3 +25,6 @@ Lumen démarre son moteur de réponse à la demande. La première réponse peut 
 
 ## Nouveautés 15.6
 Maintenance indique la charge CPU récente de WMA et des processus enfants associés sous Windows, ou du processus principal seul en cas de repli. La fenêtre affiche les moyennes sur les cinq dernières minutes hors réponses IA, après 30 secondes par catégorie. Rouvrir le diagnostic pour actualiser. La lecture Vision ralentit si la charge augmente. Le préchargement des images réduit sa file en arrière-plan. Les objectifs de 5 % au repos et 10 % en jeu restent à vérifier sur la machine cible.
+
+## AlecaFrame 15.6.1
+Dans Téléchargements, cliquer sur Installer puis confirmer. Le suivi reste visible et la détection attend jusqu’à dix minutes. Le bouton Site officiel ouvre la fiche Overwolf. La case sert uniquement à estimer l’espace.

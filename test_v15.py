@@ -8,6 +8,28 @@ tmp=tempfile.TemporaryDirectory(dir=qa.HERE)
 os.environ['LOCALAPPDATA']=tmp.name
 M=qa.load_app()
 class V15(unittest.TestCase):
+    def test_aleca_confirm(self):
+        host=Mock()
+        f=NS(downloading=False)
+        with patch.object(M,'ow_installed',return_value=False),patch.object(M,'os',NS(name='nt')),patch.object(M,'messagebox') as box,patch.object(M,'ow_install') as dl:
+            box.askyesno.return_value=False
+            M.Fusion122.install(f,host)
+            self.assertIs(box.askyesno.call_args.kwargs['parent'],host)
+            dl.assert_not_called()
+    def test_aleca_follow(self):
+        host=Mock();f=NS(downloading=False,a=Mock())
+        with patch.object(M,'ow_installed',return_value=False),patch.object(M,'os',NS(name='nt')),patch.object(M,'messagebox') as box,patch.object(M,'ow_install',return_value='Refus Windows'),patch.object(M.threading,'Thread',side_effect=lambda target,**kw:NS(start=target)):
+            M.Fusion122.install(f,host)
+            self.assertFalse(f.downloading)
+            self.assertEqual(f.install_status,'Refus Windows')
+            box.showwarning.assert_called_once()
+    def test_aleca_wait(self):
+        with patch.object(M,'ow_installed',return_value=True),patch.object(M,'aleca154',side_effect=[False]*7+[True]),patch.object(M.time,'sleep') as sleep:
+            self.assertIn('détectés',M.wait_aleca(Mock()))
+            self.assertEqual(sleep.call_count,7)
+    def test_aleca_timeout(self):
+        with patch.object(M,'ow_installed',return_value=False),patch.object(M.time,'sleep'):
+            self.assertIn('non détectée',M.wait_aleca(Mock()))
     def test_cpu156(self):
         with patch.object(M.os,'cpu_count',return_value=4):
             c=M.Cpu156();c.job=None;c.previous=0;c.started=0
@@ -122,8 +144,8 @@ class V15(unittest.TestCase):
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.6.0 test"""\nx=1\n'
-        new=old.replace(b'15.6.0',b'15.6.1')
+        old=b'"""Warframe Market Assistant 15.6.1 test"""\nx=1\n'
+        new=old.replace(b'15.6.1',b'15.6.2')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -179,8 +201,8 @@ class V15(unittest.TestCase):
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 15.6.0 test"""\nx=1\n'
-        new=old.replace(b'15.6.0',b'15.6.1')
+        old=b'"""Warframe Market Assistant 15.6.1 test"""\nx=1\n'
+        new=old.replace(b'15.6.1',b'15.6.2')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -355,10 +377,10 @@ class V15(unittest.TestCase):
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.6.0 test"""\nx=1\n'
-        new=old.replace(b'15.6.0',b'15.6.1')
+        old=b'"""Warframe Market Assistant 15.6.1 test"""\nx=1\n'
+        new=old.replace(b'15.6.1',b'15.6.2')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.6.1'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'15.6.2'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)
