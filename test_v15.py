@@ -8,6 +8,34 @@ tmp=tempfile.TemporaryDirectory(dir=qa.HERE)
 os.environ['LOCALAPPDATA']=tmp.name
 M=qa.load_app()
 class V15(unittest.TestCase):
+    def test_union169(self):
+        import time
+        def order(k,**kw):
+            return dict(dict(itemId=k,id=k,type='sell',quantity=2),**kw)
+        hidden=order('hidden',visible=False)
+        v=Mock(orders=[hidden,hidden,order('both'),order('closed',closed=True),order('buy',type='buy')],
+               held={'both':2,'hidden':2},raw={},cached={},cached_at=0,counts={},locked=set(),deltas={})
+        v.key.return_value='pc'
+        v.quote.return_value=(None,None,0,0,0)
+        f=NS(profile='pc',accepted={'both':(3,time.time()),'free':(1,time.time())},seen={},available=lambda k:1,read164='')
+        a=Mock(fusion=f,catalog=[dict(slug=k,id=k) for k in ('hidden','both','buy','free','closed')])
+        p=Mock(a=a,v=v,page=0,mode=None,delay=None)
+        p.t.get_children.return_value=()
+        p.t.selection.return_value=()
+        p.q.get.return_value=''
+        def rows(scope,known=True):
+            p.scope.get.return_value=scope
+            p.verified.return_value=known
+            p.t.insert.reset_mock()
+            M.Stock12.refresh(p)
+            return {c.kwargs['iid']:c.kwargs['values'][1:5] for c in p.t.insert.call_args_list}
+        r=rows('Stock')
+        self.assertEqual(list(r),['free','hidden','both'])
+        self.assertEqual(r['hidden'],['—','En vente · masquée','—','2 *'])
+        self.assertEqual(r['both'],[3,'En vente',1,'2'])
+        self.assertEqual(list(rows('En vente')),['hidden','both'])
+        self.assertEqual(list(rows('Pas en vente')),['free'])
+        self.assertFalse(rows('Pas en vente',False))
     def test_last168(self):
         for owned,held,locked,expected in [(1,0,False,1),(3,2,False,1),(3,3,False,0),(1,0,True,0)]:
             self.assertEqual(M.balance165(owned,held,locked),expected)
@@ -460,8 +488,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.9.5 test"""\nx=1\n'
-        new=old.replace(b'15.9.5',b'15.9.6')
+        old=b'"""Warframe Market Assistant 15.9.6 test"""\nx=1\n'
+        new=old.replace(b'15.9.6',b'15.9.7')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -517,8 +545,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 15.9.5 test"""\nx=1\n'
-        new=old.replace(b'15.9.5',b'15.9.6')
+        old=b'"""Warframe Market Assistant 15.9.6 test"""\nx=1\n'
+        new=old.replace(b'15.9.6',b'15.9.7')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -684,10 +712,10 @@ class RapidOCR:
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.9.5 test"""\nx=1\n'
-        new=old.replace(b'15.9.5',b'15.9.6')
+        old=b'"""Warframe Market Assistant 15.9.6 test"""\nx=1\n'
+        new=old.replace(b'15.9.6',b'15.9.7')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.9.6'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'15.9.7'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)

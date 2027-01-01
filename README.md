@@ -1,12 +1,12 @@
-# Warframe Market Assistant • 15.9.5
+# Warframe Market Assistant • 15.9.6
 
 [Télécharger le ZIP complet](https://github.com/leteddy1998-source/Warframe/archive/refs/heads/main.zip)
 
 Sous Windows avec Python 3.12 et Tkinter, extraire tout le ZIP dans un nouveau dossier accessible en écriture et double-cliquer sur **Warframe.pyw**. Ce seul fichier à ouvrir assemble la version locale au premier démarrage. Ne pas télécharger le lanceur GitHub isolément.
 
-## Utiliser la version 15.9.5
+## Utiliser la version 15.9.6
 
-- **Stock** — Appuie sur Ctrl+V ou clique sur Coller pour lire une capture d’inventaire. Les objets déjà vus ne sont pas additionnés. Les quantités apparaissent après comparaison avec les annonces du compte Market connecté. Toutes les unités libres, y compris le dernier exemplaire, sont disponibles sauf protection manuelle. Sélectionne un objet et clique sur Mettre en vente ou double-clique sur la ligne. Vérifie la quantité et le prix avant de confirmer. Une annonce existante pour cette variante est proposée en modification. Utilise Actions pour corriger une lecture. Les quantités à relire nécessitent une capture récente. Les ventes masquées et les pièces de sets sont incluses.
+- **Stock** — Appuie sur Ctrl+V ou clique sur Coller pour lire une capture d’inventaire. Les objets déjà vus ne sont pas additionnés. La vue Stock inclut aussi les annonces de vente sans capture. Les quantités annoncées ne sont jamais ajoutées aux quantités possédées. Les quantités apparaissent après comparaison avec les annonces du compte Market connecté. Toutes les unités libres, y compris le dernier exemplaire, sont disponibles sauf protection manuelle. Sélectionne un objet et clique sur Mettre en vente ou double-clique sur la ligne. Vérifie la quantité et le prix avant de confirmer. Une annonce existante pour cette variante est proposée en modification. Utilise Actions pour corriger une lecture. Les quantités à relire nécessitent une capture récente. Les ventes masquées et les pièces de sets sont incluses.
 - **Fissures** — Colle une capture du choix de récompenses pour comparer les prix connus ou les ducats. Les récompenses proposées ne sont pas ajoutées au stock.
 - **Plus** — Ouvre une image enregistrée ou accède aux commandes secondaires. Aucune capture automatique de l’écran.
 
@@ -17,9 +17,9 @@ Internet est nécessaire à chaque démarrage. WMA vérifie le catalogue signé,
 Dans Téléchargements et Maintenance, cocher les composants à installer pour estimer le volume à télécharger et l’espace restant. Les boutons d’installation restent indépendants. Les modules communs sont dédupliqués. Voir [les hypothèses](DEMARRAGE.md).
 
 Projet indépendant. Le rendu Windows et les superpositions en jeu restent à vérifier.
-SHA-256 du programme assemblé en 15.9.5
+SHA-256 du programme assemblé en 15.9.6
 
-9847ff935557e57df322f622fb2951bd1224449f660f1922ae14c009ba23b12b
+4b79eaaffed14626340cfaaeb455d9f672b88a7cd0eefcc0f825dfa61cd3d442
 
 ## Nouveautés 15.4
 Avant ouverture de la fenêtre principale, WMA teste le stockage et initialise ou contrôle la base de l’historique. Une erreur bloque l’ouverture. Python avec Tkinter doit être installé au préalable.
