@@ -1,11 +1,14 @@
-# Warframe Market Assistant • 15.9.9
+# Warframe Market Assistant • 15.9.10
 
 [Télécharger le ZIP complet](https://github.com/leteddy1998-source/Warframe/archive/refs/heads/main.zip)
 
 Sous Windows avec Python 3.12 et Tkinter, extraire tout le ZIP dans un nouveau dossier accessible en écriture et double-cliquer sur **Warframe.pyw**. Ce seul fichier à ouvrir assemble la version locale au premier démarrage. Ne pas télécharger le lanceur GitHub isolément.
 
-## Utiliser la version 15.9.9
+## Utiliser la version 15.9.10
 
+- **Mes annonces** — Le total potentiel regroupe toutes les ventes à prix fixe, visibles ou masquées, indépendamment de la recherche. Les achats et enchères sont exclus.
+- **Stock enregistré** — Après synchronisation des annonces, les anciens relevés restent utilisables. Vérifie la quantité en jeu avant de publier.
+- **Vente confirmée** — Marquer vendu retire la quantité échangée du stock identifié. Une suppression d’annonce seule ne retire aucune unité. Pour un set, la composition doit être connue. Une vente externe déclarée nécessite un nom exact et une variante sans ambiguïté.
 - **Prix moyen** — Moyenne des prix de vente affichés pour la variante standard, hors annonces du compte connecté. Priorité aux vendeurs connectés, puis tous statuts si aucun vendeur actif. Le prix proposé est arrondi au platine.
 - **Vente groupée** — Depuis Mon stock, vérifie les objets sans annonce sur toutes les pages. Clique sur une ligne pour la décocher ou sur le prix et la quantité pour les modifier. Les lignes sans prix doivent être renseignées ou décochées. Après confirmation, les annonces sont publiées une par une. En cas d’arrêt, vérifie les annonces déjà créées.
 - **Stock** — Appuie sur Ctrl+V ou clique sur Coller pour lire une capture d’inventaire. Les captures de stock et de fissures sont relues localement. Une case reconnue sans chiffre compte pour un exemplaire. Un chiffre explicite est prioritaire. Les quantités contradictoires restent à saisir. Les objets déjà vus ne sont pas additionnés. La vue Stock inclut aussi les annonces de vente sans capture. Les quantités annoncées ne sont jamais ajoutées aux quantités possédées. Les quantités apparaissent après comparaison avec les annonces du compte Market connecté. Toutes les unités libres, y compris le dernier exemplaire, sont disponibles sauf protection manuelle. Sélectionne un objet et clique sur Mettre en vente ou double-clique sur la ligne. Vérifie la quantité et le prix avant de confirmer. Une annonce existante pour cette variante est proposée en modification. Utilise Actions pour corriger une lecture. Les quantités à relire nécessitent une capture récente. Les ventes masquées et les pièces de sets sont incluses.
@@ -19,9 +22,9 @@ Internet est nécessaire à chaque démarrage. WMA vérifie le catalogue signé,
 Dans Téléchargements et Maintenance, cocher les composants à installer pour estimer le volume à télécharger et l’espace restant. Les boutons d’installation restent indépendants. Les modules communs sont dédupliqués. Voir [les hypothèses](DEMARRAGE.md).
 
 Projet indépendant. Le rendu Windows et les superpositions en jeu restent à vérifier.
-SHA-256 du programme assemblé en 15.9.9
+SHA-256 du programme assemblé en 15.9.10
 
-b819f2aa1e2aa06aaedb3d41e55b8e465c8abaa7adc1f23c332d722cb3446cc9
+54aa65c1bb1a724a29a70fb2c55089d3224a1fe48d479872ab6dfb4acdebf1f6
 
 ## Nouveautés 15.4
 Avant ouverture de la fenêtre principale, WMA teste le stockage et initialise ou contrôle la base de l’historique. Une erreur bloque l’ouverture. Python avec Tkinter doit être installé au préalable.

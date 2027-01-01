@@ -8,6 +8,93 @@ tmp=tempfile.TemporaryDirectory(dir=qa.HERE)
 os.environ['LOCALAPPDATA']=tmp.name
 M=qa.load_app()
 class V15(unittest.TestCase):
+    def test_potential173(self):
+        def sale(key,qty,p,**kw):
+            return dict(dict(id=key,type='sell',visible=True,quantity=qty,platinum=p),**kw)
+        a=sale('a',3,10)
+        rows=[a,a,sale('bulk',6,10,perTrade=3),sale('hidden',2,5,visible=False),
+              sale('buy',10,500,type='buy'),sale('gone',2,20,closed=True)]
+        contracts=[dict(id='r',direct=True,visible=True,buyout_price=40),dict(id='bid',direct=False,starting_price=300)]
+        self.assertEqual(M.potential173(rows,contracts),(90,10,False))
+        self.assertEqual(M.potential173(rows+[sale('bad',5,4,perTrade=3)],contracts),(90,10,True))
+        self.assertEqual(M.pl173(100),'100 PL')
+        self.assertEqual(M.potential173([],[]),(0,0,False))
+    def test_sold173(self):
+        import time
+        with tempfile.TemporaryDirectory() as td,patch.object(M,'history_path',return_value=Path(td)/'history.db'):
+            a=Mock(page='Suivi des ventes',api=Mock(token='fake',user_id='alice',sync_ok=True,sync_report='OK'))
+            a.browse_platform.return_value='pc'
+            a.byid={k:dict(id=k,slug=k) for k in ('forma','lex','part','kit_set')}
+            a.byslug=a.byid
+            v=a.vision=object.__new__(M.Vision12)
+            v.a=a;v.w=None;v.version=0;v.stop_scan=Mock();v.reset()
+            f=a.fusion=object.__new__(M.Fusion122)
+            f.a=a;f.v=v;f.generation=0;f.reload()
+            stamp=int(time.time()-86400)
+            v.raw={'import':1};v.counts={'lex':4,'part':3};v.stocktime=stamp;v.remember_stock()
+            f.accepted={'forma':[5,stamp]};self.assertTrue(f.save())
+            key=v.key()
+            o=dict(id='sale',itemId='forma',type='sell',quantity=3,platinum=10)
+            a.selected_listing.return_value=('order',o);a.listing_account.return_value=('alice','Alice')
+            a.api.close_checked.return_value=dict(id='tx1',quantity=2)
+            a.job.side_effect=lambda text,work,done:done(work())
+            with patch.object(M.simpledialog,'askinteger',side_effect=[2,20]),patch.object(M.messagebox,'askyesno',return_value=True):
+                M.App.close_order(a)
+            self.assertEqual(f.accepted['forma'][0],3)
+            M.sold173(a,key,'tx1',{'forma':1},2)
+            self.assertEqual(f.accepted['forma'][0],3)
+            parts=M.sold_parts173(a.byid['kit_set'],o,{'kit_set':{'lex':1,'part':2}})
+            M.sold173(a,key,'tx2',parts,1)
+            v.reset();f.reload()
+            self.assertEqual(v.cached,{'lex':3,'part':1})
+            self.assertEqual(f.accepted['forma'][0],3)
+            M.sold173(a,key,'tx2',parts,1)
+            self.assertEqual(v.cached['part'],1)
+            M.sold173(a,key,'tx3',{'forma':1},3)
+            f.reload();self.assertNotIn('forma',f.accepted)
+            self.assertEqual(M.sold_parts173(a.byid['lex'],dict(type='buy'),{}),{})
+            self.assertEqual(M.sold_parts173(a.byid['lex'],dict(type='sell',rank=2),{}),{})
+    def test_restart173(self):
+        import time
+        with tempfile.TemporaryDirectory() as td,patch.object(M,'history_path',return_value=Path(td)/'history.db'):
+            a=Mock(page='Stock',api=NS(token='fake',user_id='alice',sync_ok=True))
+            a.browse_platform.return_value='pc'
+            a.byid={k:dict(id=k,slug=k) for k in ('forma','lex','part','kit_set')}
+            a.byslug=a.byid
+            def reopen():
+                v=a.vision=object.__new__(M.Vision12)
+                v.a=a;v.w=None;v.version=0;v.stop_scan=Mock()
+                v.reset()
+                f=a.fusion=object.__new__(M.Fusion122)
+                f.a=a;f.v=v;f.generation=0;f.reload()
+                return v,f
+            v,f=reopen()
+            then=int(time.time()-86400)
+            v.counts={'lex':4,'part':3};v.stocktime=then;v.remember_stock()
+            f.accepted={'forma':[5,then]};self.assertTrue(f.save())
+            v,f=reopen()
+            self.assertIsNone(f.available('forma'))
+            self.assertIsNone(f.available('lex'))
+            v.orders=[];v.synced=time.time();v.match167=True;v.recalc()
+            self.assertEqual(M.eligible172(a,v),{'lex':4,'part':3,'forma':5})
+            self.assertEqual(M.display167(v,f,'lex',True),'4 · ancien')
+            for k,n in [('lex',4),('forma',5)]:
+                v.draft=(v.key(),k,n,v.raw,v.synced)
+                self.assertTrue(v.protect_draft(M.order_payload(a.byid[k],8,n)))
+                self.assertFalse(v.protect_draft(M.order_payload(a.byid[k],8,n+1)))
+            v.orders=[dict(id='sale',itemId='lex',type='sell',quantity=2,visible=False),
+                      dict(id='set',itemId='kit_set',type='sell',quantity=1)]
+            v.sets={'kit_set':{'part':2}};v.recalc()
+            self.assertEqual(f.available('lex'),2)
+            self.assertEqual(f.available('part'),1)
+            self.assertEqual(M.eligible172(a,v),{'forma':5})
+            f.seen['forma']=[0,then]
+            self.assertIsNone(f.available('forma'))
+            v.locked.add('lex');self.assertEqual(f.available('lex'),0)
+            v.synced-=121;self.assertIsNone(f.available('part'))
+            a.api.user_id='bob'
+            v,f=reopen()
+            self.assertFalse(v.cached or f.accepted)
     def test_confirm172(self):
         import time
         a=Mock(page='Stock',running=False,byslug={k:dict(id=k,slug=k) for k in ('a','b')})
@@ -99,7 +186,7 @@ class V15(unittest.TestCase):
     def test_old171(self):
         import time
         f=NS(profile='pc',seen={},accepted={'a':(2,time.time()-1000)})
-        v=Mock(counts={},cached={'b':4})
+        v=Mock(counts={},raw={},cached={'b':4})
         v.key.return_value='pc'
         self.assertEqual(M.display167(v,f,'a',True),'2 · ancien')
         self.assertEqual(M.display167(v,f,'b',True),'4 · ancien')
@@ -603,8 +690,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.9.9 test"""\nx=1\n'
-        new=old.replace(b'15.9.9',b'15.9.10')
+        old=b'"""Warframe Market Assistant 15.9.10 test"""\nx=1\n'
+        new=old.replace(b'15.9.10',b'15.9.11')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -660,8 +747,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 15.9.9 test"""\nx=1\n'
-        new=old.replace(b'15.9.9',b'15.9.10')
+        old=b'"""Warframe Market Assistant 15.9.10 test"""\nx=1\n'
+        new=old.replace(b'15.9.10',b'15.9.11')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -827,10 +914,10 @@ class RapidOCR:
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.9.9 test"""\nx=1\n'
-        new=old.replace(b'15.9.9',b'15.9.10')
+        old=b'"""Warframe Market Assistant 15.9.10 test"""\nx=1\n'
+        new=old.replace(b'15.9.10',b'15.9.11')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.9.10'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'15.9.11'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)
