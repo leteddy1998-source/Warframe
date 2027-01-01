@@ -72,8 +72,8 @@ class V15(unittest.TestCase):
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.2.0 test"""\nx=1\n'
-        new=old.replace(b'15.2.0',b'15.2.1')
+        old=b'"""Warframe Market Assistant 15.3.0 test"""\nx=1\n'
+        new=old.replace(b'15.3.0',b'15.3.1')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -88,30 +88,53 @@ class V15(unittest.TestCase):
         M.apply151(info,cfg,old,target,read)
         self.assertEqual(target.read_bytes(),new)
         M.restore15(target);self.assertEqual(target.read_bytes(),old)
-    def test_offline_start(self):
-        a=NS(root=Mock())
-        with patch.object(M,'channel151',return_value=Path(tmp.name)/'offline.json') as channel,patch.object(M,'find151',side_effect=TimeoutError('offline')),patch.object(M.messagebox,'showinfo') as popup:
-            channel().write_text('{}')
-            a.root.grab_current.return_value=None
-            M.poll151(a)
-            import time
-            for i in range(100):
-                if not a.checking151:break
-                time.sleep(.02);a.root.after.call_args.args[1]()
-            self.assertEqual(a.update_status151,'offline')
-            popup.assert_not_called()
+    def boot_scenario(self,outcomes,retry=False,fail_launch=False):
+        root=Mock();callbacks=[];controls={}
+        root.after.side_effect=lambda n,fn:callbacks.append(fn)
+        def loop():
+            for _ in range(50):
+                if callbacks:callbacks.pop(0)()
+                elif retry and check.call_count==1:controls['Réessayer']()
+                else:break
+        root.mainloop.side_effect=loop
+        def button(*a,**kw):
+            controls[kw['text']]=kw['command'];return Mock()
+        with patch.object(M.tk,'Tk',return_value=root),patch.object(M.tk,'Frame'),patch.object(M.tk,'Button',side_effect=button),patch.object(M,'splash152',return_value=Mock()),patch.object(M,'center152'),patch.object(M.threading,'Thread',side_effect=lambda target,daemon:NS(start=target)),patch.object(M,'check152',side_effect=outcomes) as check,patch.object(M.subprocess,'Popen',side_effect=OSError() if fail_launch else None) as child,patch.object(M.sys,'argv',['WMA','--wma-updated']):
+            try:M.boot152(qa.APP);opened=True
+            except SystemExit:opened=False
+            return opened,check.call_count,child.call_count
+    def test_gate_offline(self):
+        self.assertEqual(self.boot_scenario([TimeoutError()]),(False,1,0))
+    def test_gate_retry(self):
+        self.assertEqual(self.boot_scenario([TimeoutError(),'current'],True),(True,2,0))
+    def test_gate_relaunch(self):
+        self.assertEqual(self.boot_scenario(['installed']),(False,1,1))
+    def test_gate_relaunch_error(self):
+        self.assertEqual(self.boot_scenario(['installed'],fail_launch=True),(False,1,1))
+    def test_gate_same(self):
+        M.history_path().with_name('pause_updates.flag').touch()
+        self.assertEqual(self.boot_scenario(['current']),(True,1,0))
+    def test_reject_same_version_bad_signature(self):
+        data=(qa.HERE/'canal/canal.bin').read_bytes()
+        with self.assertRaisesRegex(ValueError,'Signature'):M.check152(qa.APP,lambda *a:bytes([data[0]^1])+data[1:])
+    def test_reject_modified(self):
+        data=(qa.HERE/'canal/canal.bin').read_bytes()
+        path=Path(tmp.name)/'modified.pyw';path.write_bytes(b'changed')
+        with self.assertRaisesRegex(ValueError,'diffère'):M.check152(path,lambda *a:data)
+        with patch.object(M,'VERSION151',(99,0,0)):
+            with self.assertRaisesRegex(ValueError,'antérieure'):M.check152(path,lambda *a:data)
     def test_auto152(self):
         from publier import publish
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 15.2.0 test"""\nx=1\n'
-        new=old.replace(b'15.2.0',b'15.2.1')
+        old=b'"""Warframe Market Assistant 15.3.0 test"""\nx=1\n'
+        new=old.replace(b'15.3.0',b'15.3.1')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
-        self.assertIn('Aucune',M.check152(target,read,cfg=cfg))
+        self.assertEqual('current',M.check152(target,read,cfg=cfg))
         publish(folder,new,[old],key)
         with self.assertRaises(ValueError):M.check152(target,read,cfg=dict(cfg,key='00'*32))
         self.assertEqual(target.read_bytes(),old)
@@ -122,12 +145,7 @@ class V15(unittest.TestCase):
         data=(qa.HERE/'canal/canal.bin').read_bytes()
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
         Ed25519PublicKey.from_public_bytes(bytes.fromhex(M.OFFICIAL152['key'])).verify(data[:64],data[64:])
-        self.assertIn('Aucune',M.check152(qa.APP,lambda *a:data))
-    def test_pause152(self):
-        M.switch152()
-        with patch.object(M.tk,'Tk') as ui:
-            M.boot152(qa.APP);ui.assert_not_called()
-        M.switch152()
+        self.assertEqual('current',M.check152(qa.APP,lambda *a:data))
     def test_receive_progress(self):
         import io
         source=io.BytesIO(b'x'*123456);source.headers={'Content-Length':'123456'}
@@ -157,13 +175,44 @@ class V15(unittest.TestCase):
             self.assertEqual(M.check152(target,read),'installed')
         self.assertEqual(target.read_bytes(),qa.APP.read_bytes())
         self.assertEqual(target.with_suffix('.pyw.bak').read_bytes(),source)
+    def test_storage_shared_ow(self):
+        plan={'ow':(200,1000),'aleca':(3,250)}
+        self.assertEqual(M.total153(plan,['ow','aleca'],2000),(203,1250,750))
+        self.assertEqual(M.total153(plan,['aleca'],2000),(203,1250,750))
+        self.assertEqual(M.total153(plan,[],2000),(0,0,2000))
+    def test_storage_shared_gpu(self):
+        plan={'gpu':(25,85),'ocr':(100,310)}
+        self.assertEqual(M.total153(plan,{'gpu','ocr'},300),(125,395,-95))
+        self.assertEqual(M.total153(plan,{'gpu'},None),(125,395,None))
+        self.assertEqual(M.total153(plan,{'ocr'},500),(100,310,190))
+    def test_storage_partial_q(self):
+        with tempfile.TemporaryDirectory(dir=tmp.name) as d,patch.object(M,'QBASE',('m','n')),patch.dict(M.QFILES,{'m':(50,''),'n':(10,'')}),patch.object(M,'q_pack',return_value=None):
+            p=Path(d);(p/'m.part').write_bytes(b'z'*15);(p/'n').write_bytes(b'z'*10)
+            q=NS(home=p,asset=lambda n:p/n,mode='Auto',semantic=False,cuda=False,wheel=None)
+            self.assertEqual(M.qcost153(q),(35,35))
+            with patch.object(M,'q_pack',return_value=p):self.assertEqual(M.qcost153(q),(0,35))
+    def test_storage_selection(self):
+        data={'fr':(105000000,240000000),'ocr':(100000000,310000000)}
+        with patch.object(M,'tk') as tk,patch.object(M,'models153',return_value=data),patch.object(M.shutil,'disk_usage',return_value=NS(free=1000000000)),patch.object(M.threading,'Thread'):
+            flags={}
+            def makevar(**kw):
+                state=NS(value=False);state.set=lambda value:setattr(state,'value',value);state.get=lambda:state.value
+                return state
+            tk.BooleanVar.side_effect=makevar
+            attach,sync,preview=M.space153(Mock(),Mock())
+            attach('fr',Mock());attach('ocr',Mock());sync()
+            preview('fr');preview('ocr')
+            self.assertTrue(any('450,0 Mo' in str(c) for c in tk.Label.return_value.config.call_args_list))
+            tk.Checkbutton.call_args.kwargs['variable'].set(False)
+            tk.Checkbutton.call_args.kwargs['command']()
+            self.assertTrue(any('760,0 Mo' in str(c) for c in tk.Label.return_value.config.call_args_list))
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.2.0 test"""\nx=1\n'
-        new=old.replace(b'15.2.0',b'15.2.1')
+        old=b'"""Warframe Market Assistant 15.3.0 test"""\nx=1\n'
+        new=old.replace(b'15.3.0',b'15.3.1')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.2.1'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'15.3.1'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)

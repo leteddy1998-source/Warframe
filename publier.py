@@ -5,7 +5,7 @@ import hashlib,json,re
 def publish(folder,new,bases,key):
     folder.mkdir(exist_ok=True,parents=True)
     version=re.match(rb'"""Warframe Market Assistant (\d+\.\d+\.\d+) ',new).group(1).decode()
-    index={'version':version,'sources':{}}
+    index={'version':version,'sha256':hashlib.sha256(new).hexdigest(),'sources':{}}
     for base in bases:
         data=make(base,new,key)
         if len(data)>65000000:raise ValueError('Correctif trop volumineux')
