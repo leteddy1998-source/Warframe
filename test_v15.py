@@ -72,8 +72,8 @@ class V15(unittest.TestCase):
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.3.0 test"""\nx=1\n'
-        new=old.replace(b'15.3.0',b'15.3.1')
+        old=b'"""Warframe Market Assistant 15.4.0 test"""\nx=1\n'
+        new=old.replace(b'15.4.0',b'15.4.1')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -129,8 +129,8 @@ class V15(unittest.TestCase):
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 15.3.0 test"""\nx=1\n'
-        new=old.replace(b'15.3.0',b'15.3.1')
+        old=b'"""Warframe Market Assistant 15.4.0 test"""\nx=1\n'
+        new=old.replace(b'15.4.0',b'15.4.1')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -190,7 +190,7 @@ class V15(unittest.TestCase):
             p=Path(d);(p/'m.part').write_bytes(b'z'*15);(p/'n').write_bytes(b'z'*10)
             q=NS(home=p,asset=lambda n:p/n,mode='Auto',semantic=False,cuda=False,wheel=None)
             self.assertEqual(M.qcost153(q),(35,35))
-            with patch.object(M,'q_pack',return_value=p):self.assertEqual(M.qcost153(q),(0,35))
+            with patch.object(M,'q_pack',return_value=p):self.assertEqual(M.qcost153(q),(0,50))
     def test_storage_selection(self):
         data={'fr':(105000000,240000000),'ocr':(100000000,310000000)}
         with patch.object(M,'tk') as tk,patch.object(M,'models153',return_value=data),patch.object(M.shutil,'disk_usage',return_value=NS(free=1000000000)),patch.object(M.threading,'Thread'):
@@ -206,13 +206,109 @@ class V15(unittest.TestCase):
             tk.Checkbutton.call_args.kwargs['variable'].set(False)
             tk.Checkbutton.call_args.kwargs['command']()
             self.assertTrue(any('760,0 Mo' in str(c) for c in tk.Label.return_value.config.call_args_list))
+    def test_lumen_installed_portable_and_home(self):
+        with tempfile.TemporaryDirectory(dir=tmp.name) as d,patch.object(M,'QBASE',('m','n')),patch.dict(M.QFILES,{'m':(50,''),'n':(10,'')}):
+            root=Path(d)/'data';home=root/'LumenAI';home.mkdir(parents=True)
+            folder=Path(d)/'apps'/'LumenAI';folder.mkdir(parents=True)
+            q=NS(home=home,portable=folder,cuda=False,wheel=None,mode='Auto',semantic=False)
+            q.asset=lambda n:M.QLocal.asset(q,n)
+            (folder.parent/'m').write_bytes(b'x'*50);(home/'n').write_bytes(b'x'*10)
+            (folder/'wiki.sqlite').write_bytes(b'x'*21);(root/'Lumen_Conversations.sqlite').write_bytes(b'x'*8)
+            (root/'other').write_bytes(b'x'*3);(folder.parent/'unrelated').write_bytes(b'x'*100)
+            self.assertEqual(M.lumen_space154(root,q),(92,89))
+            self.assertEqual(M.lumen_plan154(q),(0,0,60,0))
+            self.assertTrue(M.ready154('ai',{},q))
+            (home/'n').unlink();(home/'n.part').write_bytes(b'123')
+            self.assertEqual(M.lumen_plan154(q),(7,7,60,1))
+            self.assertFalse(M.ready154('ai',{},q))
+    def test_local_pack(self):
+        with tempfile.TemporaryDirectory(dir=tmp.name) as d,patch.object(M,'QBASE',('m',)),patch.dict(M.QFILES,{'m':(50,'')}),patch.object(M,'QPARTS',[('archive',10,'')]):
+            p=Path(d);(p/'archive').write_bytes(b'x'*10)
+            q=NS(home=p,portable=p/'LumenAI',cuda=False,semantic=False,wheel=None,mode='Auto',asset=lambda n:p/n)
+            self.assertEqual(M.lumen_plan154(q),(0,50,50,1))
+            self.assertEqual(M.lumen_space154(p,q),(10,10))
+            self.assertFalse(M.ready154('ai',{},q))
+    def test_ocr_installed(self):
+        with tempfile.TemporaryDirectory(dir=tmp.name) as d,patch.object(M,'dir15',return_value=Path(d)):
+            for name in ('rapidocr_onnxruntime','onnxruntime','numpy','cv2'):
+                self.assertFalse(M.installed15())
+                f=Path(d)/name;f.mkdir();(f/'__init__.py').touch()
+            self.assertTrue(M.installed15())
+    def test_webview_detection(self):
+        with tempfile.TemporaryDirectory(dir=tmp.name) as d,patch.dict(os.environ,{'ProgramFiles':d},clear=True):
+            f=Path(d)/'Microsoft/EdgeWebView/Application/123';f.mkdir(parents=True)
+            self.assertFalse(M.web154());(f/'msedgewebview2.exe').touch()
+            self.assertTrue(M.web154())
+    def test_aleca_detection(self):
+        with tempfile.TemporaryDirectory(dir=tmp.name) as d,patch.dict(os.environ,{'LOCALAPPDATA':d},clear=True):
+            f=Path(d)/'Overwolf/Extensions/afmcagbpgggkpdkokjhjkllpegnadmkignlonpjm/123';f.mkdir(parents=True)
+            self.assertFalse(M.aleca154());(f/'manifest.json').touch()
+            self.assertTrue(M.aleca154())
+    def test_hide_detected(self):
+        data={'fr':(0,0),'ow':(0,0),'aleca':(3,4),'web':(0,0),'ocr':(0,0)}
+        with patch.object(M,'tk') as tk,patch.object(M,'models153',return_value=data),patch.object(M.shutil,'disk_usage',return_value=NS(free=1000000000)),patch.object(M.threading,'Thread'):
+            attach,sync,preview=M.space153(NS(qengine=None),Mock())
+            bars={k:Mock() for k in data}
+            for k,bar in bars.items():attach(k,bar)
+            sync()
+            for k in ('fr','ow','web'):
+                bars[k].pack_forget.assert_called_once();self.assertFalse(preview(k))
+            for k in ('aleca','ocr'):
+                bars[k].pack_forget.assert_not_called();self.assertTrue(preview(k))
+    def test_lumen_size_profile(self):
+        q=NS(cuda=False,semantic=True,wheel=None,mode='Auto',home=Path(tmp.name),portable=Path(tmp.name),asset=lambda n:Path(tmp.name)/n)
+        base=M.lumen_plan154(q);q.cuda=True;gpu=M.lumen_plan154(q)
+        self.assertEqual(gpu[2]-base[2],sum(s[0] for s in M.QCUDAFILES.values()))
+        print('Pack Lumen en octets, sans puis avec CUDA',base[2],gpu[2])
+    def test_partial_disk_with_archive(self):
+        import zipfile,hashlib
+        with tempfile.TemporaryDirectory(dir=tmp.name) as d:
+            p=Path(d);payload=b'x'*50
+            with zipfile.ZipFile(p/'pack','w') as archive:
+                archive.writestr('LumenAI/m',payload)
+                for name in ('NOTICE.txt','LICENSE-llama.txt','LICENSE-Qwen.txt'):archive.writestr('LumenAI/'+name,b'')
+            package=(p/'pack').read_bytes()
+            (p/'m.part').write_bytes(payload[:15])
+            q=NS(home=p,portable=p/'portable',mode='Auto',semantic=False,cuda=False,wheel=None,asset=lambda n:p/n,
+                 missing=lambda:['m'],note=lambda s:None,shutdown=threading.Event(),pause_load=threading.Event())
+            with patch.object(M,'QBASE',('m',)),patch.dict(M.QFILES,{'m':(50,hashlib.sha256(payload).hexdigest())}),patch.object(M,'QPARTS',[('pack',len(package),hashlib.sha256(package).hexdigest())]):
+                before=M.folders153(p)
+                net,need=M.qcost153(q)
+                M.q_install(q,p)
+                self.assertEqual(net,0)
+                self.assertEqual((p/'m').read_bytes(),payload)
+                self.assertEqual(M.folders153(p)-before,need)
+    def test_prepare_first_run(self):
+        with tempfile.TemporaryDirectory(dir=tmp.name) as d,patch.object(M,'history_path',return_value=Path(d)/'sales.db') as path:
+            M.essentials154(Mock())
+            with M.contextlib.closing(sqlite3.connect(path())) as db:
+                db.execute("INSERT INTO sales(id,total) VALUES('sample',42)");db.commit()
+            M.essentials154(Mock())
+            with M.contextlib.closing(sqlite3.connect(path())) as db:
+                self.assertEqual(db.execute('SELECT total FROM sales').fetchall(),[(42,)])
+    def test_block_damaged_database(self):
+        with tempfile.TemporaryDirectory(dir=tmp.name) as d,patch.object(M,'history_path',return_value=Path(d)/'bad.db') as path:
+            path().write_bytes(b'damaged file')
+            self.assertEqual(self.boot_scenario(['current']),(False,1,0))
+            self.assertEqual(path().read_bytes(),b'damaged file')
+    def test_block_permissions(self):
+        with patch.object(tempfile,'TemporaryFile',side_effect=PermissionError()):
+            self.assertEqual(self.boot_scenario(['current']),(False,1,0))
+    def test_installed_defers_init(self):
+        with patch.object(M,'essentials154') as prepare:
+            self.assertEqual(self.boot_scenario(['installed']),(False,1,1))
+            prepare.assert_not_called()
+    def test_block_missing_verifier(self):
+        with patch.object(M,'fetch152'),patch('importlib.util.find_spec',return_value=None),patch.object(M,'install15',side_effect=ValueError('indisponible')) as install:
+            with self.assertRaises(ValueError):M.check152(qa.APP,lambda *a:b'')
+            install.assert_called_once_with('cryptography')
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.3.0 test"""\nx=1\n'
-        new=old.replace(b'15.3.0',b'15.3.1')
+        old=b'"""Warframe Market Assistant 15.4.0 test"""\nx=1\n'
+        new=old.replace(b'15.4.0',b'15.4.1')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.3.1'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'15.4.1'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)

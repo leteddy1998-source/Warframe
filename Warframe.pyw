@@ -3,13 +3,13 @@ import base64,hashlib,json,os,queue,subprocess,sys,tempfile,threading,tkinter as
 from tkinter import ttk,messagebox
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
-FINAL='804486c03ef0bf09ee5980dcad5490704db0f366a05a239cd9a27c8599c00b90'
+FINAL='a481ab2f25be07184c1549d7826fe490d7f9b1f86d3a30ee422ea541775ea529'
 def assemble(root,report):
     parts=root/'versions'/'15.1.0'
     buf=bytearray()
     for i in range(9):
         buf.extend((parts/f'wma.part{i:02d}').read_bytes());report(i+1)
-    raw=(root/'versions'/'15.3.0'/'initial.wma').read_bytes()
+    raw=(root/'versions'/'15.4.0'/'initial.wma').read_bytes()
     data=json.loads(raw[64:]);out=bytearray()
     for block in data['blocks']:
         if isinstance(block,str):out.extend(base64.b64decode(block,validate=True))
@@ -19,7 +19,7 @@ def assemble(root,report):
     return out
 def main():
     w=tk.Tk();w.title('Warframe Market Assistant');w.configure(bg='#0B111B')
-    label=tk.Label(w,text='Préparation de WMA 15.3',font=('Segoe UI',14,'bold'),bg='#0B111B',fg='#66DECB')
+    label=tk.Label(w,text='Préparation de WMA 15.4',font=('Segoe UI',14,'bold'),bg='#0B111B',fg='#66DECB')
     label.pack(padx=30,pady=16)
     bar=ttk.Progressbar(w,length=360,maximum=10);bar.pack(padx=22,pady=(0,22))
     events=queue.Queue();target=Path(__file__).resolve();initial=target.read_bytes()

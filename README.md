@@ -1,4 +1,4 @@
-# Warframe Market Assistant • 15.3.0
+# Warframe Market Assistant • 15.4.0
 
 [Télécharger le ZIP complet](https://github.com/leteddy1998-source/Warframe/archive/refs/heads/main.zip)
 
@@ -11,6 +11,11 @@ Internet est nécessaire à chaque démarrage. WMA vérifie le catalogue signé,
 Dans Téléchargements et Maintenance, cocher des composants pour simuler le volume à télécharger et l’espace restant. Les boutons d’installation restent indépendants. Les modules communs sont dédupliqués. Voir [les hypothèses](DEMARRAGE.md).
 
 Projet indépendant. Le rendu Windows et les superpositions en jeu restent à vérifier.
-SHA-256 du programme assemblé en 15.3.0
+SHA-256 du programme assemblé en 15.4.0
 
-804486c03ef0bf09ee5980dcad5490704db0f366a05a239cd9a27c8599c00b90
+a481ab2f25be07184c1549d7826fe490d7f9b1f86d3a30ee422ea541775ea529
+
+## Nouveautés 15.4
+Avant ouverture de la fenêtre principale, WMA teste le stockage et initialise ou contrôle la base de l’historique. Une erreur bloque l’ouverture. Python avec Tkinter doit être installé au préalable.
+
+La ligne Lumen affiche les fichiers locaux, la taille du pack et les téléchargements restants. Les installations détectées disparaissent des propositions. Les composants facultatifs restent accessibles via les réglages. Pour une réparation manuelle, ouvrir Maintenance.
