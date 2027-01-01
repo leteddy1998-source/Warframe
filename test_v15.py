@@ -72,8 +72,8 @@ class V15(unittest.TestCase):
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.1.0 test"""\nx=1\n'
-        new=old.replace(b'15.1.0',b'15.1.1')
+        old=b'"""Warframe Market Assistant 15.2.0 test"""\nx=1\n'
+        new=old.replace(b'15.2.0',b'15.2.1')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -100,13 +100,70 @@ class V15(unittest.TestCase):
                 time.sleep(.02);a.root.after.call_args.args[1]()
             self.assertEqual(a.update_status151,'offline')
             popup.assert_not_called()
+    def test_auto152(self):
+        from publier import publish
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        key=Ed25519PrivateKey.generate()
+        cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
+        folder=Path(tmp.name)/'auto'
+        old=b'"""Warframe Market Assistant 15.2.0 test"""\nx=1\n'
+        new=old.replace(b'15.2.0',b'15.2.1')
+        target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
+        def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
+        publish(folder,old,[],key)
+        self.assertIn('Aucune',M.check152(target,read,cfg=cfg))
+        publish(folder,new,[old],key)
+        with self.assertRaises(ValueError):M.check152(target,read,cfg=dict(cfg,key='00'*32))
+        self.assertEqual(target.read_bytes(),old)
+        self.assertEqual(M.check152(target,read,cfg=cfg),'installed')
+        self.assertEqual(target.read_bytes(),new)
+        M.restore15(target);self.assertEqual(target.read_bytes(),old)
+    def test_official152(self):
+        data=(qa.HERE/'canal/canal.bin').read_bytes()
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        Ed25519PublicKey.from_public_bytes(bytes.fromhex(M.OFFICIAL152['key'])).verify(data[:64],data[64:])
+        self.assertIn('Aucune',M.check152(qa.APP,lambda *a:data))
+    def test_pause152(self):
+        M.switch152()
+        with patch.object(M.tk,'Tk') as ui:
+            M.boot152(qa.APP);ui.assert_not_called()
+        M.switch152()
+    def test_receive_progress(self):
+        import io
+        source=io.BytesIO(b'x'*123456);source.headers={'Content-Length':'123456'}
+        reports=[]
+        self.assertEqual(len(M.receive152(source,200000,reports.append)),123456)
+        self.assertEqual(reports,[('bytes',65536,123456),('bytes',123456,123456)])
+        source.seek(0);source.headers['Content-Length']='123457'
+        with self.assertRaises(ValueError):M.receive152(source,200000,reports.append)
+    def test_splash(self):
+        with patch.object(M,'tk') as tk,patch.object(M,'ttk') as ttk,patch.object(M,'center152'):
+            draw=M.splash152(Mock())
+            draw((1,'Téléchargement','Données'));draw(('bytes',50,100))
+            ttk.Progressbar.return_value.configure.assert_called_with(mode='determinate',maximum=100,value=50)
+            draw(('bytes',120,0));draw((4,'Terminé','Ouverture'))
+            ttk.Progressbar.return_value.configure.assert_called_with(mode='determinate',maximum=1,value=1)
+    def test_notes(self):
+        with patch.object(M,'tk') as tk,patch.object(M,'ttk'),patch.object(M,'center152'):
+            M.changes152(NS())
+            self.assertEqual(tk.Text.return_value.insert.call_count,len(M.NOTES152)*2)
+    def test_signed_upgrade_full(self):
+        old=qa.HERE/'versions'/'15.1.0'
+        if not old.exists():self.skipTest('Assemblage GitHub absent')
+        source=b''.join((old/f'wma.part{i:02d}').read_bytes() for i in range(9))
+        target=Path(tmp.name)/'wma-upgrade.pyw';target.write_bytes(source)
+        def read(url,limit):return (qa.HERE/'canal'/url.split('/')[-1]).read_bytes()
+        with patch.object(M,'VERSION151',(15,1,0)):
+            self.assertEqual(M.check152(target,read),'installed')
+        self.assertEqual(target.read_bytes(),qa.APP.read_bytes())
+        self.assertEqual(target.with_suffix('.pyw.bak').read_bytes(),source)
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.1.0 test"""\nx=1\n'
-        new=old.replace(b'15.1.0',b'15.1.1')
+        old=b'"""Warframe Market Assistant 15.2.0 test"""\nx=1\n'
+        new=old.replace(b'15.2.0',b'15.2.1')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.1.1'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'15.2.1'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)

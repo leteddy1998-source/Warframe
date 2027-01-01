@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from unittest.mock import patch, Mock
 
 HERE = Path(__file__).resolve().parent
-APP = Path(sys.argv.pop(1)).resolve() if len(sys.argv)>1 and not sys.argv[1].startswith('-') else HERE/'Warframe_Market_Assistant_v15_1.pyw'
+APP = Path(sys.argv.pop(1)).resolve() if len(sys.argv)>1 and not sys.argv[1].startswith('-') else HERE/'Warframe.pyw'
 M = None
 SANDBOX = None
 

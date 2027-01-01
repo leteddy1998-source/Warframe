@@ -1,19 +1,19 @@
-# Warframe Market Assistant • V15.1
+# Warframe Market Assistant • 15.2.0
 
-Application Windows indépendante pour consulter les prix, suivre son stock et comparer les récompenses de fissures. Les fonctions de capture et les modules complémentaires sont facultatifs.
+[Télécharger le ZIP complet](https://github.com/leteddy1998-source/Warframe/archive/refs/heads/main.zip)
 
-## Installation
+Sous Windows avec Python 3.12 et Tkinter, extraire tout le ZIP dans un nouveau dossier accessible en écriture et double-cliquer sur **Warframe.pyw**. Ce seul fichier à ouvrir assemble la version locale au premier démarrage, contrôle son empreinte et prend automatiquement le relais. Ne pas télécharger le lanceur GitHub isolément. Garder la version précédente et sauvegarder les données personnelles avant le premier essai.
 
-1. [Télécharger le ZIP complet](https://github.com/leteddy1998-source/Warframe/archive/refs/heads/main.zip) et extraire tous les fichiers dans un nouveau dossier.
-2. Avec Python 3.12 et Tkinter installés, lancer PREPARER_WINDOWS.cmd une fois. La commande python assembler.py donne le même résultat.
-3. Ouvrir Warframe_Market_Assistant_v15_1.pyw. Conserver la version précédente et sauvegarder ses données avant la première utilisation.
+## Nouveautés
+- Aucun fichier de commandes à lancer.
+- Recherche des mises à jour au démarrage sur le canal GitHub de ce dépôt.
+- Téléchargement, vérification des signatures, sauvegarde et redémarrage automatiques.
+- Progression en octets et pourcentage quand la taille est connue.
+- Récapitulatif à la première ouverture de chaque version. Pour le revoir, choisir Paramètres → Maintenance et mises à jour → Mises à jour → Nouveautés de cette version.
+- Démarrage local en cas de problème réseau. Pour suspendre les mises à jour, utiliser le même onglet.
 
-Le programme est réparti en neuf parties. Le script contrôle leur assemblage par SHA-256 avant écriture. Il ne remplace jamais une application modifiée.
+Le contrôle des signatures nécessite cryptography. Le programme peut l’installer localement via pip depuis PyPI lorsqu’un correctif est annoncé. Les fonctions de capture restent facultatives. Projet indépendant. Le rendu Windows et les superpositions en jeu restent à vérifier.
 
-## Mises à jour
+Empreinte SHA-256 du programme assemblé en 15.2.0 avant toute mise à jour ultérieure
 
-La recherche au lancement demande un canal signé. La diffusion automatique reste à configurer. Voir [DEMARRAGE.md](DEMARRAGE.md). Les fichiers de signature privés ne doivent jamais être publiés. Le modèle publication.yml.example est inactif.
-
-## Vérification
-
-Après assemblage, exécuter python test_hors_ligne.py puis python test_v15.py avec les dépendances décrites dans [REPRISE_PROJET.md](REPRISE_PROJET.md). Les essais Overwolf utilisent une simulation. Le rendu en jeu et le GPU demandent un contrôle sous Windows.
+`34433a5b93757a3a7c02ceb64a242f34638dd26ac7748e79505b84a10e6e1915`

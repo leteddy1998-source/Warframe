@@ -1,2 +1,4 @@
 *.pyw -text
 *.part* -text
+*.bin -text
+*.wma -text
