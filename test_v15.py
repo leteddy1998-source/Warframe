@@ -8,6 +8,26 @@ tmp=tempfile.TemporaryDirectory(dir=qa.HERE)
 os.environ['LOCALAPPDATA']=tmp.name
 M=qa.load_app()
 class V15(unittest.TestCase):
+    def test_partial164(self):
+        import struct,base64,json
+        raw=struct.pack('<I',85)+b''.join(struct.pack('<BB3sI',0,0,('A'+str(i)).encode(),2) for i in range(1,85))
+        r=M.fusion_relics(json.dumps(base64.b64encode(raw).decode()).encode())
+        self.assertIsInstance(r,M.Partial164);self.assertEqual(len(r),84)
+        f=Mock(relics={('Axi A1','Intacte'):3},secret=b'previous')
+        M.Fusion122.apply162(f,(r,None,None,''))
+        f.save.assert_not_called();self.assertEqual(f.relics,{('Axi A1','Intacte'):3})
+        for b in (raw[:-1],raw[:-9],raw[:4]):
+            with self.assertRaises(ValueError):M.fusion_relics(b)
+    def test_stock164(self):
+        def row(t,x,y,w):return dict(text=t,x=x,y=y,boxes=[[x,y,w,20]])
+        rows=[row('Inventaire / Tous',10,10,200),row('12',40,80,25),row('Atlas Prime',45,185,120),row('Châssis',65,209,80),row('4x',305,80,20),row('Forma',320,186,95)]
+        f=Mock(profile='pc',previous={},seen={},accepted={})
+        f.v.key.return_value='pc';f.v.alias={'atlasprimechassis':'atlas','forma':'forma'};f.v.counts={}
+        for i in range(3):M.Fusion122.observe(f,[r['text'] for r in rows],rows)
+        self.assertEqual({k:v[0] for k,v in f.seen.items()},{'atlas':12,'forma':4})
+        f.save.assert_called_once()
+        self.assertEqual(M.origin_inventory(rows[1:],f.v.alias),{})
+        self.assertNotIn('atlas',M.origin_inventory(rows+[row('9',65,90,25)],f.v.alias))
     def test_silent163(self):
         import gzip,base64,struct
         raw=struct.pack('<IBB3sI',1,1,3,b'A12',5)
@@ -356,8 +376,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.9.0 test"""\nx=1\n'
-        new=old.replace(b'15.9.0',b'15.9.1')
+        old=b'"""Warframe Market Assistant 15.9.1 test"""\nx=1\n'
+        new=old.replace(b'15.9.1',b'15.9.2')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -413,8 +433,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 15.9.0 test"""\nx=1\n'
-        new=old.replace(b'15.9.0',b'15.9.1')
+        old=b'"""Warframe Market Assistant 15.9.1 test"""\nx=1\n'
+        new=old.replace(b'15.9.1',b'15.9.2')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -590,10 +610,10 @@ class RapidOCR:
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.9.0 test"""\nx=1\n'
-        new=old.replace(b'15.9.0',b'15.9.1')
+        old=b'"""Warframe Market Assistant 15.9.1 test"""\nx=1\n'
+        new=old.replace(b'15.9.1',b'15.9.2')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.9.1'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'15.9.2'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)

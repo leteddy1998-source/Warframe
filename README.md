@@ -1,4 +1,4 @@
-# Warframe Market Assistant • 15.9.0
+# Warframe Market Assistant • 15.9.1
 
 [Télécharger le ZIP complet](https://github.com/leteddy1998-source/Warframe/archive/refs/heads/main.zip)
 
@@ -11,9 +11,9 @@ Internet est nécessaire à chaque démarrage. WMA vérifie le catalogue signé,
 Dans Téléchargements et Maintenance, cocher les composants à installer pour estimer le volume à télécharger et l’espace restant. Les boutons d’installation restent indépendants. Les modules communs sont dédupliqués. Voir [les hypothèses](DEMARRAGE.md).
 
 Projet indépendant. Le rendu Windows et les superpositions en jeu restent à vérifier.
-SHA-256 du programme assemblé en 15.9.0
+SHA-256 du programme assemblé en 15.9.1
 
-295d7b4e452790b7f44d63351776f89d1950eb9c6eed359acd8255da6e076ee3
+8e3e2f3de10df0d6bc8c95468680884f69455dc29c17b997c5b707d1f76178a7
 
 ## Nouveautés 15.4
 Avant ouverture de la fenêtre principale, WMA teste le stockage et initialise ou contrôle la base de l’historique. Une erreur bloque l’ouverture. Python avec Tkinter doit être installé au préalable.
@@ -48,3 +48,7 @@ Dans Fusion, colle le jeton public AlecaFrame avec droit Relics ou un lien offic
 ## WMA 15.9.0
 
 Le connecteur privé Overwolf est retiré. AlecaFrame conserve son client Overwolf. Dans Vision → Fusion, relier un lien public avec accès Relics. WMA lit les reliques toutes les dix minutes en arrière-plan sur le profil actif. Actualiser permet une lecture immédiate. La date indique la dernière lecture réussie du serveur. Les pièces Prime et les choix de fissures utilisent toujours les fonctions locales de Vision.
+
+## WMA 15.9.1
+
+Une entrée manquante dans la réponse AlecaFrame déclenche un avertissement. Les entrées valides restent visibles et un relevé complet déjà enregistré est conservé. Pour Vision, afficher chaque page de l’inventaire en jeu quelques secondes. Les lectures avec un point d’interrogation doivent être confirmées dans Stock avant utilisation pour la vente.
