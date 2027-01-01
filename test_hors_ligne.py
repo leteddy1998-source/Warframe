@@ -189,11 +189,6 @@ class Stock(unittest.TestCase):
     def test_invalid_ocr_row_ignored(self):
         rows=[None,self.row('Inventaire',0,0),self.row('Objet Fictif',10,40),self.row('x4',112,40,20)]
         self.assertEqual(M.origin_inventory(rows,{'objetfictif':'a'}),{'a':4})
-    def test_relic_binary_parser(self):
-        raw=struct.pack('<I',1)+struct.pack('<BB3sI',0,0,b'A1\0',3)
-        self.assertEqual(M.fusion_relics(raw),{('Lith A1','Intacte'):3})
-        self.assertEqual(M.fusion_relics(json.dumps(base64.b64encode(raw).decode()).encode()),M.fusion_relics(raw))
-        with self.assertRaises(ValueError):M.fusion_relics(raw[:-1])
 
 class Journal(unittest.TestCase):
     def test_log_parsing(self):
@@ -315,17 +310,7 @@ class NavigationV14(unittest.TestCase):
             w.winfo_reqwidth.return_value=w.winfo_reqheight.return_value=600
             M.startup_center(a)
             calls=a.button.call_args_list
-            self.assertEqual(len(calls),10)
-            idx=next(i for i,c in enumerate(calls) if c.args[1]=='Site officiel ↗')
-            with patch.object(M.webbrowser,'open') as browser:
-                calls[idx].args[2]()
-                browser.assert_called_once_with(M.ALECA_PAGE)
-            a.auto_login_pending=True
-            calls[idx+1].args[2]()
-            a.fusion.install.assert_called_once_with(w)
-            w.withdraw.assert_not_called()
-            a.auto_login_pending=False
-            calls[0].args[2]();a.fusion.toggle.assert_not_called();a.install_local_french.assert_not_called()
+            self.assertEqual(len(calls),8)
 
     def test_unique_menu(self):
         a=M.App.__new__(M.App);a.root=Mock();a.sound=Mock(enabled=True)

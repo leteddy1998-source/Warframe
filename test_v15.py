@@ -8,6 +8,42 @@ tmp=tempfile.TemporaryDirectory(dir=qa.HERE)
 os.environ['LOCALAPPDATA']=tmp.name
 M=qa.load_app()
 class V15(unittest.TestCase):
+    def test_paste166(self):
+        a=Mock(page='Stock');a.root.grab_current.return_value=None
+        with patch.object(M,'lumen_image_clip',return_value=True):
+            self.assertEqual(M.paste166(a),'break')
+            a.vision.stock_image165.assert_called_once_with(True)
+            a.page='Outils';a.vision.tabs.index.return_value=0
+            self.assertEqual(M.paste166(a),'break')
+            a.vision.reward_image165.assert_called_once_with(True)
+            a.vision.tabs.index.return_value=3
+            self.assertIsNone(M.paste166(a))
+        with patch.object(M,'lumen_image_clip',return_value=False):
+            a.page='Stock';self.assertIsNone(M.paste166(a))
+    def test_migration166(self):
+        import json,time
+        a=Mock()
+        with tempfile.TemporaryDirectory(dir=tmp.name) as td:
+            a.vision.path=Path(td)/'sync.db';a.vision.key.return_value='local'
+            f=M.Fusion122(a)
+            old=dict(seen={'a':[4,int(time.time())]},accepted={'b':[3,int(time.time())]},stats=True,relics=[])
+            with sqlite3.connect(a.vision.path) as db:
+                db.execute('INSERT INTO fusion122 VALUES(?,?,?)',('local',json.dumps(old),b'fake'))
+            f.reload()
+            self.assertEqual(f.seen,old['seen']);self.assertEqual(f.accepted,old['accepted'])
+            with sqlite3.connect(a.vision.path) as db:
+                state,secret=db.execute('SELECT preferences,secret FROM fusion122').fetchone()
+                self.assertIsNone(secret);self.assertEqual(set(json.loads(state)),{'seen','accepted'})
+            self.assertFalse(hasattr(f,'fetch'))
+    def test_paste_stock166(self):
+        v=Mock(alias={'forma':'forma'},busy=False)
+        v.a.fusion.profile=v.key.return_value='pc'
+        v.task=lambda work,done:done(work(lambda:False))
+        with patch.object(M,'image165',return_value=({'forma':4},'ok')):
+            M.Vision12.stock_image165(v,True)
+        v.a.fusion.ingest165.assert_called_once_with({'forma':4},True)
+        v.a.stock_page.scope.set.assert_called_once_with('Stock')
+        v.a.stock_page.sync.assert_called_once_with(True)
     def test_account165(self):
         order=dict(type='sell',itemId='1',id='sale',quantity=2,platinum=8,userId='abc',visible=False)
         api=Mock(sync_ok=False,user_id='abc',private165=[order,order])
@@ -95,16 +131,6 @@ class V15(unittest.TestCase):
         with patch.object(M,'flag15',return_value=Path('missing165')),patch.dict(os.environ,{'SystemRoot':'mock'}),patch.object(M.subprocess,'run',return_value=reply) as proc:
             self.assertEqual(M.image165(__file__,{'forma':'f'})[0],{'f':7})
             self.assertEqual(proc.call_args.kwargs['env']['LUMEN_CAPTURE'],__file__)
-    def test_partial164(self):
-        import struct,base64,json
-        raw=struct.pack('<I',85)+b''.join(struct.pack('<BB3sI',0,0,('A'+str(i)).encode(),2) for i in range(1,85))
-        r=M.fusion_relics(json.dumps(base64.b64encode(raw).decode()).encode())
-        self.assertIsInstance(r,M.Partial164);self.assertEqual(len(r),84)
-        f=Mock(relics={('Axi A1','Intacte'):3},secret=b'previous')
-        M.Fusion122.apply162(f,(r,None,None,''))
-        f.save.assert_not_called();self.assertEqual(f.relics,{('Axi A1','Intacte'):3})
-        for b in (raw[:-1],raw[:-9],raw[:4]):
-            with self.assertRaises(ValueError):M.fusion_relics(b)
     def test_stock164(self):
         def row(t,x,y,w):return dict(text=t,x=x,y=y,boxes=[[x,y,w,20]])
         rows=[row('Inventaire / Tous',10,10,200),row('12',40,80,25),row('Atlas Prime',45,185,120),row('Châssis',65,209,80),row('4x',305,80,20),row('Forma',320,186,95)]
@@ -116,53 +142,6 @@ class V15(unittest.TestCase):
         f.save.assert_called_once()
         self.assertEqual(M.origin_inventory(rows[1:],f.v.alias),{})
         self.assertNotIn('atlas',M.origin_inventory(rows+[row('9',65,90,25)],f.v.alias))
-    def test_silent163(self):
-        import gzip,base64,struct
-        raw=struct.pack('<IBB3sI',1,1,3,b'A12',5)
-        with patch.object(M.webbrowser,'open') as browser,patch.object(M.http.client,'HTTPSConnection') as conn,patch.object(M.subprocess,'Popen') as popen:
-            response=conn.return_value.getresponse.return_value
-            response.status=200
-            for body in (raw,gzip.compress(raw),base64.b64encode(raw),gzip.compress(b'"'+base64.b64encode(raw)+b'"')):
-                response.read.return_value=body
-                self.assertEqual(M.fusion_remote('demo123'),{('Meso A12','Radieuse'):5})
-            browser.assert_not_called();popen.assert_not_called()
-        self.assertFalse(hasattr(M,'LumenGEP'))
-        for data in (raw[:-1],gzip.compress(raw)[:-4],gzip.compress(b'a'*1500001)):
-            with self.assertRaises(ValueError):M.fusion_relics(data)
-    def test_interval163(self):
-        f=Mock(secret=b'fake',pending=False,sync_paused=False,enabled=False,profile='x',next=600)
-        f.v.key.return_value='x'
-        f.results.get_nowait.side_effect=M.queue.Empty
-        with patch.object(M.time,'monotonic',side_effect=[599,600]):
-            M.Fusion122.tick(f);f.fetch.assert_not_called()
-            M.Fusion122.tick(f);f.fetch.assert_called_once()
-            f.sync_paused=True;M.Fusion122.tick(f);f.fetch.assert_called_once()
-    def test_public162(self):
-        for raw in ('Demo+123==','"Demo+123=="','Public Token: Demo%2B123%3D%3D','https://stats.alecaframe.com/?token=Demo+123==','https://alecaframe.com/#/stats?publicToken=Demo%2B123%3D%3D','https://www.alecaframe.com/share/Demo%2B123=='):
-            self.assertEqual(M.public162(raw),'Demo+123==')
-        for raw in ('https://evil.invalid/?token=test123','https://alecaframe.com.evil.invalid/?token=abcde','https://stats.alecaframe.com/?userHash=aaaaa','http://alecaframe.com/?token=aaaaa','https://alecaframe.com/?token=test1&token=test2','userHash: abcde','bad token'):
-            with self.assertRaises(ValueError):M.public162(raw)
-    def test_keep162(self):
-        f=NS(secret=b'old',relics={'old':2},sync_paused=True,stats=False,stats_note='',last=4,v=NS(w=None,note=Mock()),save=Mock(return_value=False),draw=Mock())
-        M.Fusion122.apply162(f,(None,None,b'new','Refus'))
-        f.save.assert_not_called();self.assertEqual(f.secret,b'old')
-        M.Fusion122.apply162(f,({},None,b'new',''))
-        self.assertEqual(f.secret,b'old');self.assertEqual(f.relics,{'old':2})
-        f.save.return_value=True
-        M.Fusion122.apply162(f,({},None,b'new',''))
-        self.assertEqual(f.secret,b'new');self.assertFalse(f.sync_paused)
-    def test_api162(self):
-        with patch.object(M.http.client,'HTTPSConnection') as conn:
-            reply=conn.return_value.getresponse.return_value
-            reply.status=403
-            with self.assertRaises(PermissionError):M.fusion_remote('demo123')
-            reply.status=429
-            with self.assertRaises(RuntimeError) as err:M.fusion_remote('demo123')
-            self.assertIn('Limite',M.issue162(err.exception))
-            reply.status=200;reply.read.return_value=b'"AAAAAA=="'
-            self.assertEqual(M.fusion_remote('demo+123'),{})
-            self.assertIn('publicToken=demo%2B123',conn.return_value.request.call_args.args[1])
-            self.assertNotIn('secret',M.issue162(ValueError('secret')))
     def test_module_panel161(self):
         a=Mock(qengine=None,recall_book=None)
         a.vision.scan=None;a.fusion.secret=None;a.fusion.chat=False
@@ -176,7 +155,7 @@ class V15(unittest.TestCase):
         def var(**kw):
             v=Mock();v.get.return_value=kw['value'];return v
         tabs=Mock();tabs.index.return_value=0
-        with patch.object(M,'tk') as tk,patch.object(M,'ttk'),patch.object(M,'installed15',return_value=False),patch.object(M,'web154',return_value=False),patch.object(M,'ow_installed',return_value=False):
+        with patch.object(M,'tk') as tk,patch.object(M,'ttk'),patch.object(M,'installed15',return_value=False),patch.object(M,'web154',return_value=False):
             tk.Button.side_effect=button;tk.Label.side_effect=label;tk.StringVar.side_effect=var
             M.modules161(a,Mock(),Mock(),tabs,lambda:True)
             names=[x for x in labels if '   /   ' in x]
@@ -205,13 +184,6 @@ class V15(unittest.TestCase):
     def test_reopen161(self):
         a=Mock();M.startup_center(a,modules=True)
         a.startup_window.tabs161.select.assert_called_once_with(0)
-    def test_sync161(self):
-        a=Mock()
-        with tempfile.TemporaryDirectory(dir=tmp.name) as td:
-            a.vision.path=Path(td)/'sync.db';a.vision.key.return_value='local'
-            f=M.Fusion122(a);f.secret=b'test';f.sync_paused=True
-            self.assertTrue(f.save());f.reload()
-            self.assertTrue(f.sync_paused);self.assertEqual(f.secret,b'test')
     def test_py315_target(self):
         with patch.object(M,'os',NS(name='nt')),patch.object(M.sys,'version_info',(3,15,3)),patch.object(M.platform,'machine',return_value='AMD64'):
             self.assertTrue(M.private160())
@@ -266,50 +238,6 @@ class RapidOCR:
 """)
             result=subprocess.run([sys.executable,'-I','-c',M._OCR15,d,'cpu'],input=b'eA==\n',capture_output=True,check=True)
             self.assertIn(b'Nova',result.stdout)
-    def test_overwolf_transfer(self):
-        def receive(b,size=None,limit=4096):
-            r=io.BytesIO(b);r.geturl=lambda:'https://download.overwolf.com/'
-            r.headers={'Content-Length':str(len(b) if size is None else size)}
-            f=io.BytesIO()
-            M.ow_receive158(r,f,Mock(),limit)
-            return f.getvalue()
-        data=b'MZ'+b'A'*1000
-        packed=M.gzip.compress(data)
-        self.assertEqual(receive(data),data)
-        self.assertEqual(receive(packed),data)
-        with self.assertRaises(ValueError):receive(packed,len(data))
-        with self.assertRaises(ValueError):receive(packed,limit=100)
-        with self.assertRaises(ValueError):receive(M.gzip.compress(b'<html>'))
-        with self.assertRaises(EOFError):receive(packed[:-4])
-    def test_overwolf_signature_required(self):
-        for aleca in (True,False):
-            r=io.BytesIO(M.gzip.compress(b'MZtest'))
-            r.geturl=lambda:'https://download.overwolf.com/'
-            r.headers={}
-            with patch.object(M.ur,'urlopen',return_value=r),patch.dict(M.os.environ,{'SystemRoot':'mock'}),patch.object(M.subprocess,'run',return_value=NS(returncode=42)) as ps:
-                self.assertIn('Signature Overwolf non validée',M.ow_install(Mock(),aleca))
-                ps.assert_called_once()
-    def test_batch_plan(self):
-        self.assertEqual(M.plan157({'gpu','aleca','ow','ocr'}),['aleca','ocr','gpu'])
-        self.assertEqual(M.plan157({'ow'}),[])
-    def test_batch_click(self):
-        a=Mock(startup_window=None,login_in_progress=False,auto_login_pending=False,installing_french=False,pending15=False,qengine=None)
-        a.vision.key.return_value=a.fusion.profile='test'
-        a.fusion.downloading=False;a.wf_journal.ow_job=None
-        preview=Mock(return_value=True);preview.chosen.return_value={'aleca'}
-        with patch.object(M,'tk') as tk,patch.object(M,'ttk'),patch.object(M,'space153',return_value=(Mock(),Mock(),preview)),patch.object(M,'models153',return_value={'ow':(1,2),'aleca':(1,2)}),patch.object(M,'messagebox') as box,patch.object(M.shutil,'disk_usage',return_value=NS(free=200)):
-            w=tk.Toplevel.return_value
-            w.winfo_screenwidth.return_value=w.winfo_screenheight.return_value=900
-            w.winfo_reqwidth.return_value=w.winfo_reqheight.return_value=600
-            M.startup_center(a)
-            preview.notify({'aleca'})
-            a.button.return_value.configure.assert_called_with(text='Installer et continuer')
-            a.button.call_args_list[0].args[2]()
-            a.fusion.install.assert_called_once_with(w)
-            w.destroy.assert_not_called()
-            w.after.call_args.args[1]()
-            preview.refresh.assert_called_once()
-            w.destroy.assert_not_called()
     def test_lumen_unique157(self):
         rows=[('history','A','','old'),('atlas','Nova','',''),('question','NOVA','',''),('atlas','Paris','',''),('atlas','Frost','',''),('atlas','Volt','','')]
         self.assertEqual([r[1] for r in M.unique157(rows)],['Nova','Paris','Frost'])
@@ -325,28 +253,6 @@ class RapidOCR:
         r=NS(h=h,hide=Mock())
         M.SearchRecall.schedule(r)
         r.hide.assert_called_once();h.root.after.assert_not_called()
-    def test_aleca_confirm(self):
-        host=Mock()
-        f=NS(downloading=False)
-        with patch.object(M,'ow_installed',return_value=False),patch.object(M,'os',NS(name='nt')),patch.object(M,'messagebox') as box,patch.object(M,'ow_install') as dl:
-            box.askyesno.return_value=False
-            M.Fusion122.install(f,host)
-            self.assertIs(box.askyesno.call_args.kwargs['parent'],host)
-            dl.assert_not_called()
-    def test_aleca_follow(self):
-        host=Mock();f=NS(downloading=False,a=Mock())
-        with patch.object(M,'ow_installed',return_value=False),patch.object(M,'os',NS(name='nt')),patch.object(M,'messagebox') as box,patch.object(M.webbrowser,'open'),patch.object(M,'ow_install',return_value='Refus Windows'),patch.object(M.threading,'Thread',side_effect=lambda target,**kw:NS(start=target)):
-            M.Fusion122.install(f,host)
-            self.assertFalse(f.downloading)
-            self.assertEqual(f.install_status,'Refus Windows')
-            self.assertEqual(box.askyesno.call_count,2)
-    def test_aleca_wait(self):
-        with patch.object(M,'ow_installed',return_value=True),patch.object(M,'aleca154',side_effect=[False]*7+[True]),patch.object(M.time,'sleep') as sleep:
-            self.assertIn('détectés',M.wait_aleca(Mock()))
-            self.assertEqual(sleep.call_count,7)
-    def test_aleca_timeout(self):
-        with patch.object(M,'ow_installed',return_value=False),patch.object(M.time,'sleep'):
-            self.assertIn('non détectée',M.wait_aleca(Mock()))
     def test_cpu156(self):
         with patch.object(M.os,'cpu_count',return_value=4):
             c=M.Cpu156();c.job=None;c.previous=0;c.started=0
@@ -462,8 +368,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.9.2 test"""\nx=1\n'
-        new=old.replace(b'15.9.2',b'15.9.3')
+        old=b'"""Warframe Market Assistant 15.9.3 test"""\nx=1\n'
+        new=old.replace(b'15.9.3',b'15.9.4')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -519,8 +425,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 15.9.2 test"""\nx=1\n'
-        new=old.replace(b'15.9.2',b'15.9.3')
+        old=b'"""Warframe Market Assistant 15.9.3 test"""\nx=1\n'
+        new=old.replace(b'15.9.3',b'15.9.4')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -565,11 +471,6 @@ class RapidOCR:
             self.assertEqual(M.check152(target,read),'installed')
         self.assertEqual(target.read_bytes(),qa.APP.read_bytes())
         self.assertEqual(target.with_suffix('.pyw.bak').read_bytes(),source)
-    def test_storage_shared_ow(self):
-        plan={'ow':(200,1000),'aleca':(3,250)}
-        self.assertEqual(M.total153(plan,['ow','aleca'],2000),(203,1250,750))
-        self.assertEqual(M.total153(plan,['aleca'],2000),(203,1250,750))
-        self.assertEqual(M.total153(plan,[],2000),(0,0,2000))
     def test_storage_shared_gpu(self):
         plan={'gpu':(25,85),'ocr':(100,310)}
         self.assertEqual(M.total153(plan,{'gpu','ocr'},300),(125,395,-95))
@@ -630,21 +531,16 @@ class RapidOCR:
             f=Path(d)/'Microsoft/EdgeWebView/Application/123';f.mkdir(parents=True)
             self.assertFalse(M.web154());(f/'msedgewebview2.exe').touch()
             self.assertTrue(M.web154())
-    def test_aleca_detection(self):
-        with tempfile.TemporaryDirectory(dir=tmp.name) as d,patch.dict(os.environ,{'LOCALAPPDATA':d},clear=True):
-            f=Path(d)/'Overwolf/Extensions/afmcagbpgggkpdkokjhjkllpegnadmkignlonpjm/123';f.mkdir(parents=True)
-            self.assertFalse(M.aleca154());(f/'manifest.json').touch()
-            self.assertTrue(M.aleca154())
     def test_hide_detected(self):
-        data={'fr':(0,0),'ow':(0,0),'aleca':(3,4),'web':(0,0),'ocr':(0,0)}
+        data={'fr':(0,0),'web':(0,0),'ocr':(0,0)}
         with patch.object(M,'tk') as tk,patch.object(M,'models153',return_value=data),patch.object(M.shutil,'disk_usage',return_value=NS(free=1000000000)),patch.object(M.threading,'Thread'):
             attach,sync,preview=M.space153(NS(qengine=None),Mock())
             bars={k:Mock() for k in data}
             for k,bar in bars.items():attach(k,bar)
             sync()
-            for k in ('fr','ow','web'):
+            for k in ('fr','web'):
                 bars[k].pack_forget.assert_called_once();self.assertFalse(preview(k))
-            for k in ('aleca','ocr'):
+            for k in ('ocr',):
                 bars[k].pack_forget.assert_not_called();self.assertTrue(preview(k))
     def test_lumen_size_profile(self):
         q=NS(cuda=False,semantic=True,wheel=None,mode='Auto',home=Path(tmp.name),portable=Path(tmp.name),asset=lambda n:Path(tmp.name)/n)
@@ -696,10 +592,10 @@ class RapidOCR:
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.9.2 test"""\nx=1\n'
-        new=old.replace(b'15.9.2',b'15.9.3')
+        old=b'"""Warframe Market Assistant 15.9.3 test"""\nx=1\n'
+        new=old.replace(b'15.9.3',b'15.9.4')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.9.3'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'15.9.4'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)
