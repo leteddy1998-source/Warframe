@@ -8,6 +8,25 @@ tmp=tempfile.TemporaryDirectory(dir=qa.HERE)
 os.environ['LOCALAPPDATA']=tmp.name
 M=qa.load_app()
 class V15(unittest.TestCase):
+    def test_lex171(self):
+        rows=[dict(text='—_ O2',boxes=[[92,108,51,4],[282,84,52,30]]),
+              dict(text='Lex Prime - Lex Prime',boxes=[[40,253,39,22],[89,252,67,23],[166,264,6,2],[331,252,39,23],[380,253,67,21]]),
+              dict(text='Culasse (Schema)',boxes=[[62,280,90,23],[334,280,109,28]])]
+        lookup={'lexprimeculasse':'receiver','lexprimeschema':'blueprint','lexprime':'base'}
+        for symbol in ['O2','✓2','2']:
+            rows[0]['text']='—_ '+symbol
+            self.assertEqual(M.inventory165(rows,lookup,True)[0],{'blueprint':2,'receiver':1})
+        self.assertIn('Matrix00=-4',M.gold171())
+        self.assertEqual(M.merge170([{"a":0,"b":0},{"a":2}],{"a","b"})[0],{"a":2,"b":1})
+    def test_old171(self):
+        import time
+        f=NS(profile='pc',seen={},accepted={'a':(2,time.time()-1000)})
+        v=Mock(counts={},cached={'b':4})
+        v.key.return_value='pc'
+        self.assertEqual(M.display167(v,f,'a',True),'2 · ancien')
+        self.assertEqual(M.display167(v,f,'b',True),'4 · ancien')
+        self.assertEqual(M.display167(v,f,'a',False),'—')
+        self.assertIsNone(M.origin_qty(v,f,'a'))
     def test_stack170(self):
         lookup={'forma':'f','forma2':'alt'}
         for text,n in [('x12 Forma',12),('Forma×3',3),('Forma x 1 234',1234),('Forma x 4',4)]:
@@ -23,7 +42,7 @@ class V15(unittest.TestCase):
     def test_disagree170(self):
         import json,base64
         def reply(t):return NS(returncode=0,stdout=base64.b64encode(json.dumps([dict(text=t)]).encode()))
-        with patch.object(M,'flag15',return_value=Path('missing170')),patch.dict(os.environ,{'SystemRoot':'mock'}),patch.object(M.subprocess,'run',side_effect=[reply('Forma x 7'),reply('Forma x 1'),reply('Forma'),reply('Forma x 9')]):
+        with patch.object(M,'flag15',return_value=Path('missing170')),patch.dict(os.environ,{'SystemRoot':'mock'}),patch.object(M.subprocess,'run',side_effect=[reply('Forma x 7'),reply('Forma x 1'),reply('Forma x 7'),reply('Forma'),reply('Forma x 9')]):
             self.assertEqual(M.image165(__file__,{'forma':'f'})[0],{'f':0})
             self.assertEqual(M.image165(__file__,{'forma':'f'})[0],{'f':9})
     def test_union169(self):
@@ -246,7 +265,7 @@ class V15(unittest.TestCase):
         lookup={'atlasprime':'a','forma':'f'}
         self.assertEqual(M.inventory165(rows,lookup)[0],{'a':12,'f':24})
         self.assertEqual(M.inventory165(rows[1:],lookup)[0],{})
-        self.assertEqual(M.inventory165(rows[1:],lookup,True)[0],{'a':0,'f':0})
+        self.assertEqual(M.inventory165(rows[1:],lookup,True)[0],{'a':1,'f':1})
         self.assertEqual(M.inventory165([dict(text='Inventaire'),dict(text='Forma 12')],lookup)[0],{'f':12})
     def test_persistence165(self):
         with tempfile.TemporaryDirectory() as td:
@@ -506,8 +525,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.9.7 test"""\nx=1\n'
-        new=old.replace(b'15.9.7',b'15.9.8')
+        old=b'"""Warframe Market Assistant 15.9.8 test"""\nx=1\n'
+        new=old.replace(b'15.9.8',b'15.9.9')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -563,8 +582,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 15.9.7 test"""\nx=1\n'
-        new=old.replace(b'15.9.7',b'15.9.8')
+        old=b'"""Warframe Market Assistant 15.9.8 test"""\nx=1\n'
+        new=old.replace(b'15.9.8',b'15.9.9')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -730,10 +749,10 @@ class RapidOCR:
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.9.7 test"""\nx=1\n'
-        new=old.replace(b'15.9.7',b'15.9.8')
+        old=b'"""Warframe Market Assistant 15.9.8 test"""\nx=1\n'
+        new=old.replace(b'15.9.8',b'15.9.9')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.9.8'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'15.9.9'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)
