@@ -8,6 +8,34 @@ tmp=tempfile.TemporaryDirectory(dir=qa.HERE)
 os.environ['LOCALAPPDATA']=tmp.name
 M=qa.load_app()
 class V15(unittest.TestCase):
+    def test_cpu156(self):
+        with patch.object(M.os,'cpu_count',return_value=4):
+            c=M.Cpu156();c.job=None;c.previous=0;c.started=0
+            c.read=Mock(side_effect=[1,1.7,2,4,4.1,None,5])
+            for i,expected in enumerate([True,True,False,True,False,False,False],1):
+                c.update(i*5,i>=4)
+                self.assertEqual(c.pressure,expected)
+            self.assertIsNone(c.recent)
+    def test_cpu_report156(self):
+        c=M.Cpu156();c.job=None
+        now=M.time.monotonic()
+        c.history.extend([(True,7,5,now)]*6+[(False,2,5,now)]*6+[(False,99,5,now-310)])
+        s=c.report()
+        self.assertIn('2.0 %',s[1]);self.assertIn('7.0 %',s[2])
+        self.assertIn('principal seul',s[0])
+    def test_cpu_job156(self):
+        import ctypes
+        c=M.Cpu156();c.job=True;c.k=Mock()
+        def query(job,mode,p,size,unused):
+            self.assertEqual(size,48)
+            p._obj[0]=12000000;p._obj[1]=8000000
+            return 1
+        c.k.QueryInformationJobObject.side_effect=query
+        self.assertEqual(c.read(),2)
+    def test_cadence156(self):
+        self.assertEqual(M.cadence156(2.4,None),2.4)
+        self.assertLessEqual(M.cadence156(2.4,NS(pressure=True)),3.5)
+        self.assertGreater(M.cadence156(1.25,NS(pressure=True)),1.25)
     def test_cpu_limits(self):
         p=M.performance_profile()
         self.assertIn(p.inter*p.intra,(1,2))
@@ -94,8 +122,8 @@ class V15(unittest.TestCase):
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 15.5.0 test"""\nx=1\n'
-        new=old.replace(b'15.5.0',b'15.5.1')
+        old=b'"""Warframe Market Assistant 15.6.0 test"""\nx=1\n'
+        new=old.replace(b'15.6.0',b'15.6.1')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -151,8 +179,8 @@ class V15(unittest.TestCase):
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 15.5.0 test"""\nx=1\n'
-        new=old.replace(b'15.5.0',b'15.5.1')
+        old=b'"""Warframe Market Assistant 15.6.0 test"""\nx=1\n'
+        new=old.replace(b'15.6.0',b'15.6.1')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -327,10 +355,10 @@ class V15(unittest.TestCase):
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 15.5.0 test"""\nx=1\n'
-        new=old.replace(b'15.5.0',b'15.5.1')
+        old=b'"""Warframe Market Assistant 15.6.0 test"""\nx=1\n'
+        new=old.replace(b'15.6.0',b'15.6.1')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'15.5.1'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'15.6.1'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)
@@ -339,6 +367,7 @@ class V15(unittest.TestCase):
         M.restore15(p);self.assertEqual(p.read_bytes(),old)
         p.with_suffix('.pyw.bak').write_bytes(b'bad')
         with self.assertRaises(ValueError):M.restore15(p)
+    @unittest.skipUnless(os.environ.get('WMA_OCR_LOCAL_APPROVED')=='1','Moteur OCR externe facultatif')
     def test_real_ocr(self):
         from PIL import Image,ImageDraw,ImageFont
         deps=Path(os.environ.get('WMA_OCR_TEST',str(M.dir15()))).resolve()
