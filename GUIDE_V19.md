@@ -1,4 +1,10 @@
-# WMA 19.0.0 • Lumen Nexus
+# WMA 19.0.1 • Lumen Nexus
+
+**Nouveautés de la 19.0.1**
+
+Lumen accepte les mots dans le désordre. Tab complète la suggestion. Les résultats du marché affichent la disponibilité après comparaison avec les annonces et la moyenne des prix si elle est en mémoire depuis moins de cinq minutes.
+
+Dans un lot de captures, les nouvelles lectures ont priorité sur les images déjà importées. Une quantité restaurée depuis la corbeille reste à confirmer après synchronisation et redémarrage.
 
 ## Lumen Nexus
 
@@ -42,7 +48,7 @@ Ouvre **Paramètres → Affichage et mémoire** pour choisir une couleur et la t
 
 Sous Windows, maintiens Maj à la fin de la vérification obligatoire de mise à jour, jusqu’à l’apparition du titre Dépannage. Cette session suspend le lancement automatique de Lumen IA, de la connexion enregistrée et de certains traitements de traduction. La mise à jour et les contrôles essentiels restent obligatoires.
 
-### Périmètre de la 19.0.0
+### Périmètre de la 19.0.1
 
 Cette version livre une partie des 123 idées proposées. Les limites théoriques par arme, la reconnaissance garantie sur tous les formats d’écran, la disponibilité exacte des reliques, la personnalisation de tous les raccourcis et les objectifs CPU chiffrés restent à établir. Les contrôles automatisés emploient des offres fictives et des images synthétiques. Le rendu Windows, les pilotes GPU, les raccourcis natifs et les échanges réels ne sont pas certifiés.
 
@@ -51,7 +57,7 @@ Cette version livre une partie des 123 idées proposées. Les limites théorique
 
 **Achat de Rivens** — Dans Rivens dévoilés, la colonne Note indique la performance de D à S++ au rang annoncé. Sélectionne une offre pour voir la raison d’une note absente. La comparaison utilise les annonces à prix fixe chargées pour cette arme, avant filtrage local. Les données de l’annonce évaluée et tes propres offres sont exclues des références. La lettre reste privée quand tu copies le message au vendeur.
 
-**Performance Riven · 19.0.0** — Dans Fissures et outils → Rivens, indique l’arme et vérifie le rang commun (8 par défaut). Colle les valeurs signées à raison d’un effet par ligne, par exemple « +120 % Chance critique ». La mention « Rang 5 » sur sa propre ligne remplace le rang commun pour cette colonne. Compare les bonus ou estime les prix pour voir les lettres côte à côte. Dans l’assistant de vente, la note apparaît dans l’aperçu et avant confirmation. Les offres personnelles sont exclues. Une lecture ambiguë ou des données insuffisantes peuvent empêcher la notation.
+**Performance Riven · 19.0.1** — Dans Fissures et outils → Rivens, indique l’arme et vérifie le rang commun (8 par défaut). Colle les valeurs signées à raison d’un effet par ligne, par exemple « +120 % Chance critique ». La mention « Rang 5 » sur sa propre ligne remplace le rang commun pour cette colonne. Compare les bonus ou estime les prix pour voir les lettres côte à côte. Dans l’assistant de vente, la note apparaît dans l’aperçu et avant confirmation. Les offres personnelles sont exclues. Une lecture ambiguë ou des données insuffisantes peuvent empêcher la notation.
 
 ## Prise en main de la V19
 
@@ -81,7 +87,7 @@ Le réglage Économie de ressources existant limite aussi le cache d’images et
 
 ## Démarrage
 
-Avec une installation déjà reliée au canal officiel, ferme WMA et rouvre-le normalement, avec Internet. L’écran de progression précède le lancement. Le numéro 19.0.0 apparaît dans le menu. Pour une première installation, extrais le ZIP entier, garde les sous-dossiers et ouvre Warframe.pyw. Conserve une sauvegarde de tes données avant de changer de version.
+Avec une installation déjà reliée au canal officiel, ferme WMA et rouvre-le normalement, avec Internet. L’écran de progression précède le lancement. Le numéro 19.0.1 apparaît dans le menu. Pour une première installation, extrais le ZIP entier, garde les sous-dossiers et ouvre Warframe.pyw. Conserve une sauvegarde de tes données avant de changer de version.
 
 | Raccourci | Fonction |
 | --- | --- |

@@ -539,4 +539,31 @@ class Evolution(unittest.TestCase):
         with patch.object(M,'Panel17',return_value=panel),patch.object(M.messagebox,'askyesno',return_value=True):
             M.trash19(a);panel.action.call_args.args[1]()
         self.assertEqual(a.fusion.seen['a'][0],5);self.assertIsNone(a.fusion.available('a'))
+        a.fusion.reload();M.reconcile167(a.vision,a.fusion)
+        self.assertIn('a',a.fusion.seen)
+        self.assertNotIn('a',a.fusion.accepted)
+        with patch.object(M.simpledialog,'askinteger',return_value=5):a.fusion.verify('a')
+        self.assertEqual(a.fusion.available('a'),2)
+    def test_preview191(self):
+        a=self.a;a.quoteOwner16=a.vision.key();a.quotes16={'a':(time.monotonic(),{'mean':12.5})}
+        self.assertIn('Dispo 2',M.preview191(a,'a'))
+        self.assertIn('12.5 PL',M.preview191(a,'a'))
+        a.vision.orders=None;a.quoteOwner16='elsewhere'
+        self.assertEqual(M.preview191(a,'a'),'')
+    def test_terms191(self):
+        self.assertIn(('Lex Prime','Marché'),M.suggestions19('prime lex',[('lexprime','Lex Prime','Marché')]))
+    def test_batch191(self):
+        a=self.a;v=a.vision;v.task=lambda fn,done:done(fn(lambda:False))
+        a.page='Stock';a.stock_page=Mock();v.note=Mock();v.alias={'forma':'a'}
+        M.log17(a,'capture','old',True)
+        def read(p,lookup,evidence):
+            evidence['digest']=p.decode()
+            return {b'old':{'a':4},b'new':{'b':7},b'both':{'a':8,'b':9}}[p],'ok'
+        with patch.object(M,'image165',side_effect=read),patch.object(a.fusion,'redraw_stock'):
+            v.stock_image165(True,[b'old',b'new'])
+            self.assertEqual(a.fusion.seen['b'][0],7)
+            self.assertEqual(a.fusion.seen['a'][0],0)
+            v.stock_image165(True,[b'both',b'old'])
+            self.assertEqual(a.fusion.seen['a'][0],8)
+            self.assertEqual(a.fusion.seen['b'][0],9)
 if __name__=='__main__':unittest.main(verbosity=2)
