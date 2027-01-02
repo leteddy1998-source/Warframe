@@ -430,4 +430,113 @@ class Evolution(unittest.TestCase):
             a.copy_riven_buy()
         a.root.clipboard_append.assert_called_once_with('/w test')
         self.assertIn('S+',a.status.set.call_args.args[0])
+    def test_commands19(self):
+        for text,kind in [('Que me manque-t-il pour fabriquer Wisp Prime ?','collection'),('historique lumen','memory'),('mes rivens','rivens'),('diagnostic OCR','lab'),('paramètres Lumen','settings'),('Exporter mon stock','export'),('prix Lex Prime','')]:
+            self.assertEqual(M.command19(text)[0],kind)
+        self.assertEqual(M.command19('Il me manque quoi pour fabriquer Wisp Prime ?')[1],'Wisp Prime')
+    def test_suggest19(self):
+        items=[('lexprime','Lex Prime','Marché')]
+        self.assertFalse(M.suggestions19('   ',items))
+        self.assertEqual(M.suggestions19('Lex prme',items)[0][0],'Lex Prime')
+        self.assertEqual(M.suggestions19('Mes anno',items)[0][0],'Mes annonces')
+        self.assertLessEqual(len(M.suggestions19('a',items)),6)
+    def test_surface19(self):
+        a=self.a;a.catalog=[];a.entry=Mock();a.label=Mock()
+        with patch.object(M,'tk') as tk,patch.object(M,'dispatch19') as send:
+            q=tk.StringVar.return_value;q.get.return_value=''
+            M.landing177(a)
+            cb=q.trace_add.call_args.args[1];results=tk.Listbox.return_value
+            results.place.assert_not_called();tk.Button.assert_not_called()
+            q.get.return_value='Mon stock';cb();tk.Frame.return_value.after.call_args.args[1]()
+            results.place.assert_called_once();send.assert_not_called()
+            keys={c.args[0]:c.args[1] for c in a.entry.return_value.bind.call_args_list}
+            keys['<Return>'](None);send.assert_called_once_with(a,'Mon stock')
+            q.get.return_value='';cb();results.place_forget.assert_called()
+            self.assertEqual(results.place.call_count,1)
+    def test_unknown19(self):
+        output=list(M.collection_rows19({'s':{'a':2,'b':3,'c':1}},{'a':1,'b':4}))
+        self.assertEqual(output,[('s',4,6,{'a':1},['c'])])
+        self.assertFalse(list(M.collection_rows19({'s':{'a':0}},{})))
+    def test_snap19(self):
+        self.assertEqual(M.snapshot19(self.a)['a'],5)
+        self.a.fusion.seen['a']=[7,0]
+        self.assertIsNone(M.snapshot19(self.a)['a'])
+        self.assertEqual(list(M.compare19({'a':3,'b':1},{'a':2,'c':7})),[('a',3,2,'-1'),('b',1,None,'Absent du relevé'),('c',None,7,'Nouveau relevé')])
+    def test_csv19(self):
+        data=M.export_bytes19([['=HYPERLINK(1)','x;y','é',None,2]],False).decode('utf-8-sig')
+        self.assertTrue(data.startswith("'="));self.assertIn('"x;y";é;;2',data)
+    def test_excel19(self):
+        import zipfile,xml.etree.ElementTree as ET
+        raw=M.export_bytes19([['<Équipement>','Libre'],['=2+2',5]],True)
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            for file in z.namelist():ET.fromstring(z.read(file))
+            self.assertNotIn(b'<f>',z.read('xl/worksheets/sheet1.xml'))
+    def test_ocr_confidence19(self):
+        for engine,expected in [('Windows 2','Lecture unique'),('ONNX','Concordant')]:
+            self.assertEqual(M.confidence19('a',2,[('Windows 1',{'a':2}),(engine,{'a':2})]),expected)
+        self.assertEqual(M.confidence19('a',2,[('Windows',{'a':3})]),'Désaccord')
+    def test_grades19(self):
+        rows=self.offers(range(100,125));ref=rows[0];ref['attributes']=[('critical_chance',120,True),('damage',143,True),('zoom',-19,False)]
+        g,details=M.grade18(ref,rows)
+        self.assertEqual(g,'S++');self.assertEqual(M.buyer182(rows,'lex','','own')['0'][0],g)
+        self.assertTrue(all(x.startswith('S++') for x in details))
+        self.assertEqual(M.grade18(ref,rows[:10])[0],'S+')
+    def test_book19(self):
+        a=self.a;row=self.offers([100])[0];row.update(seller='private',token='not stored')
+        M.save_riven19(a,row,'B');M.save_riven19(a,row,'B')
+        records=M.rows17(a,'riven19');self.assertEqual(len(records),1)
+        self.assertFalse({'seller','token','seller_id'}&records[0][2].keys())
+    def test_strategy19(self):
+        ref=dict(weapon='lex',attributes=[('critical_damage',100,True),('critical_chance',95,True),('multishot',-5,False)])
+        notes=M.strategy19(ref,dict(records={'x':dict(riven_slugs=['lex'],name='Lex',row=dict(disposition=1.1))}))
+        self.assertEqual(len(notes),3)
+    def test_relics19(self):
+        a=self.a;a.catalog=[]
+        self.assertEqual(M.relic_index19(a,{'Lex Prime':[['Lith A1',11,20]]})[0][1:],('Lith A1','Lex Prime',11,20))
+    def test_panels19(self):
+        a=self.a;a.root.winfo_screenwidth.return_value=1100;a.catalog=[];a.tree=Mock();a.label=Mock();a.button=Mock();a.entry=Mock()
+        a.thumbs=Mock();a.cpu156=NS(report=lambda:[],recent=None,playing=False);a.lumen_stalls=[];a.job=Mock()
+        a.tree.return_value.get_children.return_value=()
+        with patch.object(M,'tk') as tk,patch.object(M,'ttk') as ttk:
+            tk.StringVar.return_value.get.return_value='';ttk.Combobox.return_value.current.return_value=0
+            for fn in (M.book19,M.relics19,M.collection19,M.lab19,M.health19,M.trash19,M.archive19):
+                fn(a);self.assertIsNotNone(a.panel17);a.panel17.close()
+    def test_trash19(self):
+        a=self.a
+        with patch.object(M.simpledialog,'askinteger',return_value=0):
+            a.fusion.verify('a')
+        self.assertEqual(M.rows17(a,'trash19')[0][2],5)
+        self.assertNotIn('a',a.fusion.accepted)
+    def test_nav19(self):
+        a=self.a;a.show=lambda page:setattr(a,'page',page)
+        a.page='Stock';nav=M.LumenNavigation(a)
+        old=nav.snapshot();a.show('Accueil');nav.push(old)
+        nav.back();self.assertEqual(a.page,'Stock')
+        nav.back(None,True);self.assertEqual(a.page,'Accueil')
+        nav.back();old=nav.snapshot();a.show('Messages');nav.push(old)
+        nav.back(None,True);self.assertEqual(a.page,'Messages')
+    def test_preferences19(self):
+        self.a.interface19={'key':'F2','accent':'Ambre','widths':{'xyz':[60,80]}}
+        M.store19(self.a);self.assertEqual(M.prefs19(),self.a.interface19)
+        M.history_path().with_name('interface19.json').write_text('bad')
+        self.assertEqual(M.prefs19(),{})
+    def test_lab19(self):
+        from PIL import Image,ImageDraw,ImageFont
+        font=Path('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
+        if not font.exists() or not M.tesspath18():self.skipTest('Tesseract ou police manquante')
+        im=Image.new('RGB',(800,240),'white');d=ImageDraw.Draw(im);b=io.BytesIO()
+        for i,t in enumerate(('Inventaire','Objet Fictif x 4','Autre Objet x 7')):d.text((40,24+i*70),t,font=ImageFont.truetype(str(font),36),fill='black')
+        im.save(b,'PNG')
+        with patch.object(M,'flag15',return_value=Path(self.tmp.name)/'absent'):
+            found,why,ev,ms=M.scan19(b.getvalue(),{'objetfictif':'a','autreobjet':'b'})
+        self.assertEqual(found,{'a':4,'b':7});self.assertTrue(ev['trace19']);self.assertGreater(ms,0)
+    def test_dedup19(self):
+        self.assertEqual(M.confidence19('x',2,[('Windows 1',{'x':1}),('Windows 2',{'x':2})]),'Désaccord')
+    def test_restore19(self):
+        a=self.a
+        with patch.object(M.simpledialog,'askinteger',return_value=0):a.fusion.verify('a')
+        panel=Mock();panel.valid.return_value=True;panel.table.return_value.selection.return_value=['a']
+        with patch.object(M,'Panel17',return_value=panel),patch.object(M.messagebox,'askyesno',return_value=True):
+            M.trash19(a);panel.action.call_args.args[1]()
+        self.assertEqual(a.fusion.seen['a'][0],5);self.assertIsNone(a.fusion.available('a'))
 if __name__=='__main__':unittest.main(verbosity=2)

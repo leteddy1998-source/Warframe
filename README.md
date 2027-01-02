@@ -1,8 +1,10 @@
-# Warframe Market Assistant • 18.0.2
+# Warframe Market Assistant • 19.0.0
 
-**Achat de Rivens** — Dans Rivens dévoilés, la colonne Note indique la performance de D à S+ au rang annoncé. Sélectionne une offre pour voir la raison d’une note absente. La comparaison utilise les annonces à prix fixe chargées pour cette arme, avant filtrage local. Les données de l’annonce évaluée et tes propres offres sont exclues des références. La lettre reste privée quand tu copies le message au vendeur.
+**Lumen Nexus** · Ctrl + L ouvre une barre de recherche unique. Essaie « Collection », « Mes Rivens », « Diagnostic OCR » ou « Exporter mon stock ». [Lire le guide V19](GUIDE_V19.md)
 
-**Performance Riven · 18.0.2** — Dans Fissures et outils → Rivens, indique l’arme et vérifie le rang commun (8 par défaut). Colle les valeurs signées à raison d’un effet par ligne, par exemple « +120 % Chance critique ». La mention « Rang 5 » sur sa propre ligne remplace le rang commun pour cette colonne. Compare les bonus ou estime les prix pour voir les lettres côte à côte. Dans l’assistant de vente, la note apparaît dans l’aperçu et avant confirmation. Les offres personnelles sont exclues. Une lecture ambiguë ou des données insuffisantes peuvent empêcher la notation.
+**Achat de Rivens** — Dans Rivens dévoilés, la colonne Note indique la performance de D à S++ au rang annoncé. Sélectionne une offre pour voir la raison d’une note absente. La comparaison utilise les annonces à prix fixe chargées pour cette arme, avant filtrage local. Les données de l’annonce évaluée et tes propres offres sont exclues des références. La lettre reste privée quand tu copies le message au vendeur.
+
+**Performance Riven · 19.0.0** — Dans Fissures et outils → Rivens, indique l’arme et vérifie le rang commun (8 par défaut). Colle les valeurs signées à raison d’un effet par ligne, par exemple « +120 % Chance critique ». La mention « Rang 5 » sur sa propre ligne remplace le rang commun pour cette colonne. Compare les bonus ou estime les prix pour voir les lettres côte à côte. Dans l’assistant de vente, la note apparaît dans l’aperçu et avant confirmation. Les offres personnelles sont exclues. Une lecture ambiguë ou des données insuffisantes peuvent empêcher la notation.
 
 Valeur des pièces et des sets, graphiques des prix, notation des Rivens et lecture complémentaire des captures.
 
@@ -10,11 +12,11 @@ Valeur des pièces et des sets, graphiques des prix, notation des Rivens et lect
 
 Sous Windows avec Python 3.12 et Tkinter, extraire tout le ZIP dans un nouveau dossier accessible en écriture et double-cliquer sur **Warframe.pyw**. Ce seul fichier à ouvrir assemble la version locale au premier démarrage. Ne pas télécharger le lanceur GitHub isolément.
 
-[Guide V18 • Lumen Intelligence](GUIDE_V18.md)
+[Guide V19 • Lumen Nexus](GUIDE_V19.md)
 
 **Nouveautés** • Ctrl + K ouvre la recherche globale, Ctrl + M réduit la fenêtre. Retrouve les cartes dans Mon stock → Plus, le panier dans Messages et les tendances dans Profits. Les opérations du panier clôturent de vraies annonces après confirmation. Les tests de cette version ont utilisé un Market simulé. Le rendu Windows reste à valider.
 
-## Utiliser la version 18.0.2
+## Utiliser la version 19.0.0
 
 - **Accueil** — Retrouve les gains confirmés, le stock valorisé, les prix manquants et les alertes sur tes annonces. Demande à Lumen « Que vendre pour obtenir 500 PL ? » pour préparer une sélection sans la publier.
 - **Captures** — Importe plusieurs images, vérifie les lignes en conflit et utilise le clic droit pour corriger un objet. L’historique permet d’annuler une importation.
@@ -36,7 +38,7 @@ Internet est nécessaire à chaque démarrage. WMA vérifie le catalogue signé,
 Dans Téléchargements et Maintenance, cocher les composants à installer pour estimer le volume à télécharger et l’espace restant. Les boutons d’installation restent indépendants. Les modules communs sont dédupliqués. Voir [les hypothèses](DEMARRAGE.md).
 
 Projet indépendant. Le rendu Windows et les superpositions en jeu restent à vérifier.
-SHA-256 du programme assemblé en 18.0.2
+SHA-256 du programme assemblé en 19.0.0
 
-2eb16688cec0434559ffe006f59a1b32f154f61ff7556c5e968e65648377dfab
+3ff039c4c17ce72a98ac228b04f7066a8de6462ab0313ec8989f7fa6d62cad99
 
