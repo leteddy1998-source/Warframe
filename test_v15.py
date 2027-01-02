@@ -812,8 +812,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'public'
-        old=b'"""Warframe Market Assistant 19.0.1 test"""\nx=1\n'
-        new=old.replace(b'19.0.1',b'19.0.2')
+        old=b'"""Warframe Market Assistant 19.0.2 test"""\nx=1\n'
+        new=old.replace(b'19.0.2',b'19.0.3')
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
         self.assertIsNone(M.find151(cfg,old,read))
@@ -869,8 +869,8 @@ class RapidOCR:
         key=Ed25519PrivateKey.generate()
         cfg=dict(url='https://example.org/canal',key=key.public_key().public_bytes_raw().hex())
         folder=Path(tmp.name)/'auto'
-        old=b'"""Warframe Market Assistant 19.0.1 test"""\nx=1\n'
-        new=old.replace(b'19.0.1',b'19.0.2')
+        old=b'"""Warframe Market Assistant 19.0.2 test"""\nx=1\n'
+        new=old.replace(b'19.0.2',b'19.0.3')
         target=Path(tmp.name)/'auto.pyw';target.write_bytes(old)
         def read(url,limit):return (folder/url.split('/')[-1]).read_bytes()
         publish(folder,old,[],key)
@@ -1036,10 +1036,10 @@ class RapidOCR:
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key=Ed25519PrivateKey.generate();pub=key.public_key().public_bytes_raw().hex()
-        old=b'"""Warframe Market Assistant 19.0.1 test"""\nx=1\n'
-        new=old.replace(b'19.0.1',b'19.0.2')
+        old=b'"""Warframe Market Assistant 19.0.2 test"""\nx=1\n'
+        new=old.replace(b'19.0.2',b'19.0.3')
         packet=make(old,new,key)
-        self.assertEqual(M.verify15(packet,pub,old),(new,'19.0.2'))
+        self.assertEqual(M.verify15(packet,pub,old),(new,'19.0.3'))
         with self.assertRaises(ValueError):M.verify15(packet+b'!',pub,old)
         with self.assertRaises(ValueError):M.verify15(packet,pub,new)
         with self.assertRaises(ValueError):M.verify15(packet,'00'*32,old)

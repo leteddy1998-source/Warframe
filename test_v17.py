@@ -566,4 +566,27 @@ class Evolution(unittest.TestCase):
             v.stock_image165(True,[b'both',b'old'])
             self.assertEqual(a.fusion.seen['a'][0],8)
             self.assertEqual(a.fusion.seen['b'][0],9)
+    def test_picture192(self):
+        q=M.QLocal.__new__(M.QLocal);q.process=None;q.mode='CPU';q.shutdown=M.threading.Event()
+        q.verify=Mock(side_effect=lambda n:n);q.missing=lambda:[];q.unpack=lambda x:x
+        def launch(*args):
+            q.ready_main=True;q.process=Mock();q.process.poll.return_value=None
+        q.launch=Mock(side_effect=launch)
+        stop=M.threading.Event()
+        q.ensure(stop);q.ensure(stop)
+        self.assertEqual(q.launch.call_count,1)
+        self.assertIsNone(q.launch.call_args.args[2]);q.verify.assert_called_once_with(M.QMODEL)
+        q.ensure(stop,True);self.assertEqual(q.launch.call_args.args[2],M.QVISION)
+        q.ensure(stop);self.assertIsNone(q.launch.call_args.args[2])
+        q.missing=lambda:[M.QVISION]
+        with self.assertRaises(ValueError):q.ensure(stop,True)
+    def test_idle192(self):
+        q=NS(limited=False,playing=False,free_ram=13*M.GIB,followups=2)
+        self.assertEqual(M._idle_limit(q),90)
+        q.playing=True;self.assertEqual(M._idle_limit(q),20)
+        q.limited=True;self.assertEqual(M._idle_limit(q),10)
+    def test_stream192(self):
+        items=[('lexprime','Lex Prime','Marché')]+[(f'prime{i}',str(i),'Atlas') for i in range(6000)]
+        for term in ('prime','Lex prme','lex','prime lex'):
+            self.assertEqual(M.suggestions19(term,items),M.suggestions19(term,lambda:iter(items)))
 if __name__=='__main__':unittest.main(verbosity=2)
