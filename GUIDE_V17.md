@@ -1,8 +1,14 @@
-# WMA 17.0.0 • Lumen Evolution
+# WMA 17.0.1 • Lumen Evolution
+
+## Changements de la 17.0.1
+
+- Les estimations de Rivens et les propositions de vente utilisent une médiane pondérée des offres comparables. Chaque vendeur compte une fois. Le prix reste à saisir si moins de trois vendeurs identifiés sont retenus, si les effets correspondent trop peu ou si les prix sont trop dispersés. Ces montants proviennent des annonces et ne garantissent pas une vente.
+- Atlas s’ouvre sur une barre unique. Saisis « Mon stock », « Mes annonces », « Fissures » ou un nom d’objet puis appuie sur Entrée. Wiki FR se trouve sous Fissures et outils. Le menu Marché affiche Acheteur et Vendeur.
+- Le compteur local tient compte des ventes confirmées depuis minuit UTC. Un panier validé ensemble compte pour un échange. Pour les échanges réalisés hors de WMA, utilise Profits → Ajuster.
 
 ## Démarrage
 
-Avec une installation déjà reliée au canal officiel, ferme WMA et rouvre-le normalement, avec Internet. L’écran de progression précède le lancement. Le numéro 17.0.0 apparaît dans le menu. Pour une première installation, extrais le ZIP entier, garde les sous-dossiers et ouvre Warframe.pyw. Conserve une sauvegarde de tes données avant de changer de version.
+Avec une installation déjà reliée au canal officiel, ferme WMA et rouvre-le normalement, avec Internet. L’écran de progression précède le lancement. Le numéro 17.0.1 apparaît dans le menu. Pour une première installation, extrais le ZIP entier, garde les sous-dossiers et ouvre Warframe.pyw. Conserve une sauvegarde de tes données avant de changer de version.
 
 | Raccourci | Fonction |
 | --- | --- |

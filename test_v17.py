@@ -187,4 +187,107 @@ class Evolution(unittest.TestCase):
                 fn(a);self.assertIsNotNone(a.panel17);a.panel17.close()
             M.search17(a,'Maîtrise');M.search17(a,'Ressources')
             a.panel17.close()
+    def test_daily_counter(self):
+        a=self.a;h=a.history
+        h.db.execute("INSERT INTO atlas_profiles VALUES('test',10,0)")
+        def left():return M.income16(a)[2]
+        self.assertEqual(left(),10)
+        h.add('test','a',dict(id='sale'),4,5,20)
+        self.assertEqual(left(),9)
+        h.add('test','a',dict(id='sale'),4,5,20)
+        self.assertEqual(left(),9)
+        h.trade_record('test',dict(id='purchase'))
+        self.assertEqual(left(),8)
+        h.add('other','a',dict(id='other'),1,5,5)
+        self.assertEqual(left(),8)
+        h.db.execute('INSERT INTO atlas_offsets VALUES(?,?,?)',('test',M.trade_today(),2))
+        h.add('test','b',dict(id='external'),1,8,8,'Déclarée')
+        self.assertEqual(left(),5)
+        h.delete_profit('test','sale')
+        self.assertEqual(left(),5)
+    def test_midnight_and_legacy(self):
+        h=self.a.history
+        stamps=['2027-01-02T00:30:00+01:00','2027-01-02T01:00:00+01:00','2027-01-01T23:59:59.999999Z']
+        for i,stamp in enumerate(stamps):h.add('test','a',dict(id=str(i),createdAt=stamp),1,5,5)
+        h.db.execute("DELETE FROM atlas_trades WHERE tx='0'")
+        for day,n in [('2027-01-01',2),('2027-01-02',1)]:
+            self.assertEqual(h.trade_status('test',day)[2],n)
+            self.assertEqual(M.profits_summary(h.profit_rows('test'),day)[0],(n,5*n))
+        h.init_trades()
+        self.assertEqual(h.trade_status('test','2027-01-01')[2],2)
+    def test_grouped_restart(self):
+        h=self.a.history
+        for i in range(3):h.add('test','a',dict(id=str(i)),1,8,8,grouped=i>0)
+        self.assertEqual(h.trade_status('test',M.trade_today())[2],1)
+        self.assertEqual(M.profits_summary(h.profit_rows('test'),M.trade_today())[0],(3,24))
+        h.init_trades();self.assertEqual(h.trade_status('test',M.trade_today())[2],1)
+    def test_close_day(self):
+        h=self.a.history
+        h.add('test','a',dict(id='x',createdAt='2026-01-01T10:00:00Z',closedAt='2027-01-01T10:00:00Z'),2,8,16)
+        self.assertEqual(h.trade_status('test','2027-01-01')[2],1)
+        self.assertEqual(h.trade_status('test','2026-01-01')[2],0)
+    def test_market_navigation(self):
+        captions={key:label for section,links in M.V14_SECTIONS for key,label,icon in links}
+        self.assertEqual((captions['Acheter'],captions['Vendre']),('Acheteur','Vendeur'))
+    def test_atlas_dispatch(self):
+        for text,kind,dest in [('Ouvre le wiki FR','page','WIKI'),('Mon stock','page','Stock'),('Ouvre mes annonces','page','Suivi des ventes'),('Vendeur','page','Vendre'),('Fissures','tools',0),('Reliques','tools',3),('Builds','mode','Builds'),('Nova Prime','search','Nova Prime')]:
+            self.assertEqual(M.destination177(text),(kind,dest))
+        self.assertTrue(M.destination177('wiki fr Nova')[1].startswith(M.WIKI_FR_HOME))
+    def test_wiki_position(self):
+        links=list(M.V14_SECTIONS[0][1]);names=[k for k,t,i in links]
+        self.assertEqual(names[names.index('Outils')+1],'WIKI')
+        self.assertTrue(M.wiki_navigation_allowed(M.WIKI_FR_HOME))
+    def test_empty_atlas(self):
+        a=self.a;a.show=Mock();M.route_atlas177(a,'  ');a.show.assert_not_called()
+        M.route_atlas177(a,'Acheteur');a.show.assert_called_once_with('Acheter')
+    def offers(self,prices):
+        return [dict(id=str(i),kind='riven',weapon='lex',direct=True,closed=False,visible=True,private=False,mod_name='Visican',seller_id='s'+str(i),rank=8,rerolls=3,attributes=[('critical_chance',100,True),('damage',110,True),('zoom',-30,False)],buyout_price=n,platinum=n) for i,n in enumerate(prices)]
+    def estimate(self,rows):
+        ref=dict(self.offers([1])[0],id='ref')
+        return M.adaptive_riven_market_stats(rows,dict(slug='lex'),reference=ref,own_id='own')
+    def test_outliers(self):
+        rows=self.offers([1,100,110,120,130,140,8000])
+        stats=self.estimate(rows)
+        self.assertEqual((stats['suggest'],stats['filtered'],stats['count']),(120,2,5))
+        self.assertEqual(self.estimate(rows[::-1])['suggest'],120)
+        self.assertIn('120 PL',M.adaptive_riven_note(stats,True))
+    def test_anonymous_price(self):
+        rows=self.offers([100,110,120]+[5]*20)
+        for row in rows[3:]:row["seller_id"]=""
+        self.assertEqual(self.estimate(rows)["suggest"],110)
+    def test_seller_spam(self):
+        rows=self.offers([100,110,120]+[5]*20)
+        for r in rows[3:]:r['seller_id']='s3'
+        self.assertEqual(self.estimate(rows)['suggest'],110)
+        for r in rows:r['seller_id']='same'
+        self.assertIsNone(self.estimate(rows)['suggest'])
+    def test_exclusions(self):
+        rows=self.offers([110,120,130,1,1,1,1,1,1,1])
+        for r,kw in zip(rows[3:],[dict(closed=True),dict(seller_id='own'),dict(weapon='other'),dict(private=True),dict(direct=False),dict(auction_paused=True),dict(rerolls=0)]):r.update(kw)
+        self.assertEqual(self.estimate(rows)['suggest'],120)
+        self.assertEqual(self.estimate(rows)['count'],3)
+    def test_weak_signal(self):
+        for values in ([55],[100,110],[20,110,890]):
+            stats=self.estimate(self.offers(values))
+            self.assertIsNone(stats['suggest'])
+            self.assertIn('saisie manuelle',M.adaptive_riven_note(stats))
+    def test_fixed_channels(self):
+        rows=self.offers([50,55,60,65,70,75,80,85,90])
+        ref=dict(rows[0],id='ref')
+        self.assertEqual(self.estimate(rows)['suggest'],70)
+        self.assertEqual(M.riven_quote(rows,ref,'fixed','own','user')[0],70)
+        self.assertEqual(M.riven_market_stats(rows,ref)['suggest'],70)
+        self.assertEqual(M.riven_name_market_stats(rows,'Visican',dict(slug='lex'))[0]['suggest'],70)
+    def test_no_mix(self):
+        rows=self.offers([90,100,110])
+        for r in rows:r.update(direct=False,starting_price=75,top_bid=88,top_bid_known=True)
+        ref=dict(rows[0],id='ref')
+        self.assertIsNone(M.riven_quote(rows,ref,'fixed','own','user'))
+        self.assertEqual(M.riven_quote(rows,ref,'start','own','user')[0],75)
+        self.assertEqual(M.riven_quote(rows,ref,'bid','own','user')[0],88)
+        self.assertIsNone(M.riven_quote(rows,ref,'bid','own','user',['1']))
+    def test_no_effect_match(self):
+        rows=self.offers([100,110,120])
+        for r in rows:r['attributes']=[('fire_rate',90,True)]
+        self.assertIsNone(self.estimate(rows)['suggest'])
 if __name__=='__main__':unittest.main(verbosity=2)

@@ -291,7 +291,7 @@ class NavigationV14(unittest.TestCase):
         a.button=button;a.show=clicked.append
         with patch.object(M.tk,'PhotoImage',return_value=Mock()):M.v14_sidebar(a,Mock())
         for b in a.nav.values():b.invoke()
-        self.assertEqual(clicked,['Accueil','ATLAS','Messages','Outils','Acheter','Vendre','Rivens dévoilés','Stock','Suivi des ventes','Mes enchères','PROFITS'])
+        self.assertEqual(clicked,['Accueil','Recherche Atlas','Messages','Outils','WIKI','Acheter','Vendre','Rivens dévoilés','Stock','Suivi des ventes','Mes enchères','PROFITS'])
     def test_skip_french(self):
         a=M.App.__new__(M.App);a.installing_french=False;a.local_french=Mock();a.root=Mock()
         a.local_french.ready.return_value=False
