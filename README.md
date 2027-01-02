@@ -1,4 +1,8 @@
-# Warframe Market Assistant • 19.0.4
+# Warframe Market Assistant • 19.0.5
+
+**Captures de fissures et de stock en 19.0.5**
+
+Colle une image avec Ctrl + V. Dans Fissures, la première lecture est provisoire pendant la vérification. Les cours en mémoire restent valables 15 minutes. Les autres prix dépendent du marché. Après 15 secondes sans réponse de la lecture, tu peux réessayer ou choisir Plus → Saisir les noms. Dans Stock, une lecture interrompue conserve tes quantités. Les deux vues disposent d’une reprise Windows par PNG pour les erreurs 34 et 36.
 
 **Téléchargement automatique du modèle léger en 19.0.4**
 
@@ -20,7 +24,7 @@ Dans un lot de captures, les nouvelles lectures ont priorité sur les images dé
 
 **Achat de Rivens** — Dans Rivens dévoilés, la colonne Note indique la performance de D à S++ au rang annoncé. Sélectionne une offre pour voir la raison d’une note absente. La comparaison utilise les annonces à prix fixe chargées pour cette arme, avant filtrage local. Les données de l’annonce évaluée et tes propres offres sont exclues des références. La lettre reste privée quand tu copies le message au vendeur.
 
-**Performance Riven · 19.0.4** — Dans Fissures et outils → Rivens, indique l’arme et vérifie le rang commun (8 par défaut). Colle les valeurs signées à raison d’un effet par ligne, par exemple « +120 % Chance critique ». La mention « Rang 5 » sur sa propre ligne remplace le rang commun pour cette colonne. Compare les bonus ou estime les prix pour voir les lettres côte à côte. Dans l’assistant de vente, la note apparaît dans l’aperçu et avant confirmation. Les offres personnelles sont exclues. Une lecture ambiguë ou des données insuffisantes peuvent empêcher la notation.
+**Performance Riven · 19.0.5** — Dans Fissures et outils → Rivens, indique l’arme et vérifie le rang commun (8 par défaut). Colle les valeurs signées à raison d’un effet par ligne, par exemple « +120 % Chance critique ». La mention « Rang 5 » sur sa propre ligne remplace le rang commun pour cette colonne. Compare les bonus ou estime les prix pour voir les lettres côte à côte. Dans l’assistant de vente, la note apparaît dans l’aperçu et avant confirmation. Les offres personnelles sont exclues. Une lecture ambiguë ou des données insuffisantes peuvent empêcher la notation.
 
 Valeur des pièces et des sets, graphiques des prix, notation des Rivens et lecture complémentaire des captures.
 
@@ -32,7 +36,7 @@ Sous Windows avec Python 3.12 et Tkinter, extraire tout le ZIP dans un nouveau d
 
 **Nouveautés** • Ctrl + K ouvre la recherche globale, Ctrl + M réduit la fenêtre. Retrouve les cartes dans Mon stock → Plus, le panier dans Messages et les tendances dans Profits. Les opérations du panier clôturent de vraies annonces après confirmation. Les tests de cette version ont utilisé un Market simulé. Le rendu Windows reste à valider.
 
-## Utiliser la version 19.0.4
+## Utiliser la version 19.0.5
 
 - **Accueil** — Retrouve les gains confirmés, le stock valorisé, les prix manquants et les alertes sur tes annonces. Demande à Lumen « Que vendre pour obtenir 500 PL ? » pour préparer une sélection sans la publier.
 - **Captures** — Importe plusieurs images, vérifie les lignes en conflit et utilise le clic droit pour corriger un objet. L’historique permet d’annuler une importation.
@@ -54,7 +58,7 @@ Internet est nécessaire à chaque démarrage. WMA vérifie le catalogue signé,
 Dans Téléchargements et Maintenance, cocher les composants à installer pour estimer le volume à télécharger et l’espace restant. Les boutons d’installation restent indépendants. Les modules communs sont dédupliqués. Voir [les hypothèses](DEMARRAGE.md).
 
 Projet indépendant. Le rendu Windows et les superpositions en jeu restent à vérifier.
-SHA-256 du programme assemblé en 19.0.4
+SHA-256 du programme assemblé en 19.0.5
 
-d71cc830c6bdd97ed9634a2cacd434fae86c4c1c1f55f80d47d6c733f4836243
+2ea1dd9509007572f53a14ee16243974f7eb827e9a8d39e9e7f385d4e89e4aea
 

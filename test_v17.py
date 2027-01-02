@@ -655,4 +655,30 @@ class Evolution(unittest.TestCase):
         calls,q=self.boot194(fail=True)
         self.assertFalse(q.light193);self.assertFalse(q.downloading194)
         self.assertEqual(self.boot194()[0],[M.QLITE])
+    def test_stream195(self):
+        packet=b'WMA195\r\n20,10,40,18,TGV4\r\n65,10,65,18,UHJpbWU=\r\n-\r\nEND\r\n'
+        rows=M.rows195(packet)
+        self.assertEqual(M.rewards165(rows,{'lexprime':'lex'}),['lex'])
+        with self.assertRaises(ValueError):M.rows195(packet[:-6])
+        self.assertNotIn('ConvertTo-Json',M.png195())
+        self.assertNotIn('CreateCopyFromBuffer',M.png195())
+    def test_recovery195(self):
+        for reward in (True,False):
+            packet=b'WMA195\n20,10,60,18,Rm9ybWE=\n'+(b'' if reward else b'85,10,17,18,eA==\n110,10,17,18,Nw==\n')+b'-\nEND\n'
+            responses=[NS(returncode=36),NS(returncode=34),NS(returncode=0,stdout=packet)]
+            with patch.object(M,'flag15',return_value=Path('missing195')),patch.object(M.subprocess,'run',side_effect=responses):
+                result=M.image165(b'fake',{'forma':'f'},reward)[0]
+                self.assertEqual(result,['f'] if reward else {'f':7})
+    def test_timeout195(self):
+        v=self.a.vision;v.alias={'forma':'a'};v.w=Mock();v.note=Mock();v.cards=Mock()
+        with patch.object(M.threading,'Thread'),patch.object(M.time,'monotonic',side_effect=[0,16]):
+            v.reward_image165(True,b'fake');self.a.root.after.call_args.args[1]()
+        self.assertFalse(v.busy);self.assertIn('trop longue',v.notice195)
+    def test_fast195(self):
+        v=self.a.vision;v.alias={'forma':'a'};v.w=Mock();v.note=Mock();v.cards=Mock();v.prices_for=Mock()
+        with patch.object(M.threading,'Thread',side_effect=lambda **kw:NS(start=kw['target'])),patch.object(M,'image165',return_value=(['a'],'')):
+            v.reward_image165(True,b'fake');self.a.root.after.call_args.args[1]()
+        self.assertFalse(v.busy);self.assertEqual(v.keys,['a']);v.prices_for.assert_called_once_with(['a'],False)
+    def test_badge195(self):
+        self.assertEqual(M.inventory165([dict(text="Forma xX 7"),dict(text="Lex Prime x 3")],{"forma":"a","lexprime":"b"},True)[0],{"a":7,"b":3})
 if __name__=='__main__':unittest.main(verbosity=2)
