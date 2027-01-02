@@ -589,4 +589,42 @@ class Evolution(unittest.TestCase):
         items=[('lexprime','Lex Prime','Marché')]+[(f'prime{i}',str(i),'Atlas') for i in range(6000)]
         for term in ('prime','Lex prme','lex','prime lex'):
             self.assertEqual(M.suggestions19(term,items),M.suggestions19(term,lambda:iter(items)))
+    def test_select193(self):
+        q=M.QLocal.__new__(M.QLocal);q.process=None;q.mode='CPU';q.shutdown=M.threading.Event()
+        q.verify=Mock(side_effect=lambda n:n);q.missing=lambda:[];q.unpack=lambda x:x
+        def launch(*args):
+            q.ready_main=True;q.process=Mock();q.process.poll.return_value=None
+        q.launch=Mock(side_effect=launch);q.light193=True
+        stop=M.threading.Event()
+        with patch.object(M,'lite_ready193',return_value=True):
+            q.ensure(stop);self.assertEqual(q.launch.call_args.args[1:3],(M.QLITE,None))
+            q.playing=True;q.ensure(stop);self.assertEqual(q.launch.call_count,2)
+            q.ensure(stop,True);self.assertEqual(q.launch.call_args.args[1:3],(M.QMODEL,M.QVISION))
+            q.ensure(stop);self.assertEqual(q.launch.call_args.args[1],M.QLITE)
+        with patch.object(M,'lite_ready193',return_value=False):
+            q.ensure(stop);self.assertEqual(q.launch.call_args.args[1],M.QMODEL)
+    def test_memory193(self):
+        q=NS(playing=False,free_ram=8*M.GIB)
+        self.assertFalse(M.lean193(q));q.playing=True;self.assertTrue(M.lean193(q))
+        q.playing=False;q.free_ram=4*M.GIB;self.assertTrue(M.lean193(q))
+        self.assertNotIn(M.QLITE,M.QBASE)
+        self.assertEqual(M.QFILES[M.QLITE][0],1280835840)
+    def test_install193(self):
+        q=Mock();q.lock=M.threading.Lock();q.home=Path(self.tmp.name);q.shutdown=M.threading.Event();q.pause_load=M.threading.Event()
+        q.light193=False
+        with patch.object(M,'q_fetch',side_effect=InterruptedError):
+            M.lite_install193(q);self.assertFalse(q.light193);self.assertFalse(q.busy)
+        with patch.object(M,'q_fetch') as fetch:
+            M.lite_install193(q);self.assertTrue(q.light193);self.assertFalse(q.busy)
+            self.assertEqual(fetch.call_args.args[0],M.QLITE);q.save.assert_called_once()
+    def test_direct_game193(self):
+        token=object()
+        q=NS(shutdown=M.threading.Event(),mode='Auto',playing=True,deep=False,cancel=M.threading.Event(),busy_answer=False,history=[],ensure=Mock())
+        p=NS(token=token,answer=Mock(),tabs=Mock(),slugs=['a'],price='12 PL · annonces publiques',base='Lex',r={'name':'Lex','id':'a','category':'Armes'},pending=False,core_route='',connected='',paths=[],targets=[],links=[])
+        a=NS(api=NS(user='test'),qengine=q)
+        h=NS(smart_job=token,nexus=p,app=a,alive=lambda:True,hint=Mock(),state={})
+        with patch.object(M,'q_enabled',return_value=True),patch.object(M,'recall_owner',return_value='u'),patch.object(M,'q_account',return_value=''),patch.object(M,'q_more_account',return_value=''),patch.object(M,'_stream_write'),patch.object(M,'lumen_needs_sources',return_value=False),patch.object(M,'core_report',return_value=''),patch.object(M,'q_inline'):
+            M.q_dispatch(h,token,'prix lex')
+            self.assertFalse(h.qwaiting);self.assertTrue(p.qfinished)
+            self.assertIn('12 PL',q.history[-1][1]);q.ensure.assert_not_called()
 if __name__=='__main__':unittest.main(verbosity=2)

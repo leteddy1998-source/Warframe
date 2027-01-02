@@ -1,4 +1,10 @@
-# Warframe Market Assistant • 19.0.2
+# Warframe Market Assistant • 19.0.3
+
+**Mode jeu et texte léger en 19.0.3**
+
+Dans les options Lumen, choisis « Installer le texte léger 2B » puis confirme. Ce téléchargement facultatif ajoute 1,28 Go sur le disque. Le modèle Qwen3.5 2B traite ensuite le texte et peut donner des réponses moins précises. Désactive-le au même endroit pour retrouver le 9B. Le modèle 9B reste installé pour les images.
+
+Pendant les 90 secondes suivant la détection de Warframe au premier plan, en mode Éco ou sous 6 Gio de RAM libre, Lumen privilégie les réponses locales quand elles suffisent et évite les moteurs auxiliaires pour les autres questions. Aucune lecture des pixels du jeu.
 
 **Mémoire et recherche en 19.0.2**
 
@@ -14,7 +20,7 @@ Dans un lot de captures, les nouvelles lectures ont priorité sur les images dé
 
 **Achat de Rivens** — Dans Rivens dévoilés, la colonne Note indique la performance de D à S++ au rang annoncé. Sélectionne une offre pour voir la raison d’une note absente. La comparaison utilise les annonces à prix fixe chargées pour cette arme, avant filtrage local. Les données de l’annonce évaluée et tes propres offres sont exclues des références. La lettre reste privée quand tu copies le message au vendeur.
 
-**Performance Riven · 19.0.2** — Dans Fissures et outils → Rivens, indique l’arme et vérifie le rang commun (8 par défaut). Colle les valeurs signées à raison d’un effet par ligne, par exemple « +120 % Chance critique ». La mention « Rang 5 » sur sa propre ligne remplace le rang commun pour cette colonne. Compare les bonus ou estime les prix pour voir les lettres côte à côte. Dans l’assistant de vente, la note apparaît dans l’aperçu et avant confirmation. Les offres personnelles sont exclues. Une lecture ambiguë ou des données insuffisantes peuvent empêcher la notation.
+**Performance Riven · 19.0.3** — Dans Fissures et outils → Rivens, indique l’arme et vérifie le rang commun (8 par défaut). Colle les valeurs signées à raison d’un effet par ligne, par exemple « +120 % Chance critique ». La mention « Rang 5 » sur sa propre ligne remplace le rang commun pour cette colonne. Compare les bonus ou estime les prix pour voir les lettres côte à côte. Dans l’assistant de vente, la note apparaît dans l’aperçu et avant confirmation. Les offres personnelles sont exclues. Une lecture ambiguë ou des données insuffisantes peuvent empêcher la notation.
 
 Valeur des pièces et des sets, graphiques des prix, notation des Rivens et lecture complémentaire des captures.
 
@@ -26,7 +32,7 @@ Sous Windows avec Python 3.12 et Tkinter, extraire tout le ZIP dans un nouveau d
 
 **Nouveautés** • Ctrl + K ouvre la recherche globale, Ctrl + M réduit la fenêtre. Retrouve les cartes dans Mon stock → Plus, le panier dans Messages et les tendances dans Profits. Les opérations du panier clôturent de vraies annonces après confirmation. Les tests de cette version ont utilisé un Market simulé. Le rendu Windows reste à valider.
 
-## Utiliser la version 19.0.2
+## Utiliser la version 19.0.3
 
 - **Accueil** — Retrouve les gains confirmés, le stock valorisé, les prix manquants et les alertes sur tes annonces. Demande à Lumen « Que vendre pour obtenir 500 PL ? » pour préparer une sélection sans la publier.
 - **Captures** — Importe plusieurs images, vérifie les lignes en conflit et utilise le clic droit pour corriger un objet. L’historique permet d’annuler une importation.
@@ -48,7 +54,7 @@ Internet est nécessaire à chaque démarrage. WMA vérifie le catalogue signé,
 Dans Téléchargements et Maintenance, cocher les composants à installer pour estimer le volume à télécharger et l’espace restant. Les boutons d’installation restent indépendants. Les modules communs sont dédupliqués. Voir [les hypothèses](DEMARRAGE.md).
 
 Projet indépendant. Le rendu Windows et les superpositions en jeu restent à vérifier.
-SHA-256 du programme assemblé en 19.0.2
+SHA-256 du programme assemblé en 19.0.3
 
-a5ebec889040a9e42e424e77cfc4959b2488f90627df1c0606061eb7c3891e1e
+02afc4a1799bcfa586172254cbd8e886f35bc1bde4b2912a97d14098cc02d3e4
 
