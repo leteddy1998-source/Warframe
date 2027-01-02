@@ -681,4 +681,56 @@ class Evolution(unittest.TestCase):
         self.assertFalse(v.busy);self.assertEqual(v.keys,['a']);v.prices_for.assert_called_once_with(['a'],False)
     def test_badge195(self):
         self.assertEqual(M.inventory165([dict(text="Forma xX 7"),dict(text="Lex Prime x 3")],{"forma":"a","lexprime":"b"},True)[0],{"a":7,"b":3})
+    def test_income196(self):
+        a=self.a;h=a.history
+        h.db.execute("INSERT INTO atlas_profiles VALUES('test',12,0)")
+        h.add('test','Lex',{'id':'s'},1,100,100)
+        self.assertEqual(M.income16(a)[:3],(100,100,11))
+        self.assertEqual(h.purchase196('test','Forma',{'id':'b'},3,40,True),1)
+        self.assertEqual(M.income16(a)[:3],(60,60,10))
+        self.assertEqual(M.profits_summary(h.profit_rows('test'),M.trade_today())[0],(2,60))
+        self.assertEqual(h.purchase196('test','Forma',{'id':'b'},3,40,True),0)
+        h.init_trades()
+        self.assertEqual(M.income16(a)[:3],(60,60,10))
+        self.assertEqual(h.delete_profit('other','buy196:b'),0)
+        self.assertEqual(h.delete_profit('test','buy196:b'),1)
+        self.assertEqual(M.income16(a)[:3],(100,100,11))
+    def test_bundle196(self):
+        a=self.a;h=a.history
+        h.db.execute("INSERT INTO atlas_profiles VALUES('test',5,0)")
+        h.purchase196('test','Atlas',{'id':'a'},1,12,True)
+        h.purchase196('test','Lex',{'id':'b'},2,8,True,True)
+        self.assertEqual(M.income16(a)[:3],(-20,-20,4))
+        h.delete_profit('test','buy196:b')
+        self.assertEqual(M.income16(a)[:3],(-12,-12,4))
+        self.assertEqual(h.reset_profits('test'),1)
+        self.assertEqual(M.income16(a)[:3],(0,0,4))
+    def test_market196(self):
+        h=self.a.history;tx={'id':'m','closedAt':'2027-01-02T00:15:00+01:00'}
+        h.trade_record('test',tx);h.purchase196('test','Lex Prime',tx,2,35)
+        self.assertEqual(h.trade_status('test','2027-01-01')[2],1)
+        self.assertEqual(h.trade_status('test','2027-01-02')[2],0)
+        self.assertEqual(M.profits_summary(h.profit_rows('test'),'2027-01-01')[0],(1,-35))
+        self.assertEqual(h.profit_entries('other'),[])
+        self.assertEqual(h.rows('test'),[])
+        h.delete_profit('test','buy196:m')
+        self.assertEqual(h.trade_status('test','2027-01-01')[2],1)
+    def test_validation196(self):
+        h=self.a.history
+        for n in (0,-1,'',True,2_000_000_001):
+            with self.assertRaises(M.MarketError):h.purchase196('test','Lex',{'id':'m'},2,n,True)
+        self.assertEqual(h.trade_status('test',M.trade_today())[2],0)
+        self.assertFalse(h.profit_entries('test'))
+    def test_graph196(self):
+        c=Mock()
+        M.bars196(c,[('a',-70),('b',0),('c',15)],700,125)
+        self.assertEqual(c.create_rectangle.call_count,2)
+        for call in c.create_rectangle.call_args_list:
+            self.assertTrue(0<=call.args[1]<call.args[3]<125)
+    def test_restart196(self):
+        path=Path(self.tmp.name)/'restart.db'
+        h=M.History(path);h.purchase196('test','Lex',{'id':'buy'},1,90,True);h.db.close()
+        h=M.History(path);self.addCleanup(h.db.close)
+        self.assertEqual(h.profit_entries('test')[0][1:4],('Lex',1,-90))
+        self.assertEqual(h.trade_status('test',M.trade_today())[2],1)
 if __name__=='__main__':unittest.main(verbosity=2)

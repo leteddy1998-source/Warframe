@@ -1,4 +1,10 @@
-# WMA 19.0.5 • Lumen Nexus
+# WMA 19.0.6 • Lumen Nexus
+
+**Achats et solde net en 19.0.6**
+
+Dans Profits, clique sur « Enregistrer un achat ». Saisis le nom, la quantité et le total payé en PL pour tout le lot. Un achat consomme un échange, quelle que soit la quantité. Coche « Échange déjà décompté » pour une ligne supplémentaire du même échange ou si tu as déjà ajusté ton compteur. Un achat clôturé dans Mes annonces avec son montant confirmé apparaît automatiquement. Ne le ressaisis pas.
+
+Profits et Accueil calculent les ventes moins les achats enregistrés par jour UTC. Les anciens achats sans coût connu ne sont pas reconstitués. Supprimer une saisie manuelle erronée restitue son échange si elle en avait décompté un. Supprimer un achat Market ou réinitialiser tout l’historique conserve les échanges réellement utilisés. Ces saisies ne modifient pas le stock.
 
 **Captures de fissures et de stock en 19.0.5**
 
@@ -62,7 +68,7 @@ Ouvre **Paramètres → Affichage et mémoire** pour choisir une couleur et la t
 
 Sous Windows, maintiens Maj à la fin de la vérification obligatoire de mise à jour, jusqu’à l’apparition du titre Dépannage. Cette session suspend le lancement automatique de Lumen IA, de la connexion enregistrée et de certains traitements de traduction. La mise à jour et les contrôles essentiels restent obligatoires.
 
-### Périmètre de la 19.0.5
+### Périmètre de la 19.0.6
 
 Cette version livre une partie des 123 idées proposées. Les limites théoriques par arme, la reconnaissance garantie sur tous les formats d’écran, la disponibilité exacte des reliques, la personnalisation de tous les raccourcis et les objectifs CPU chiffrés restent à établir. Les contrôles automatisés emploient des offres fictives et des images synthétiques. Le rendu Windows, les pilotes GPU, les raccourcis natifs et les échanges réels ne sont pas certifiés.
 
@@ -71,7 +77,7 @@ Cette version livre une partie des 123 idées proposées. Les limites théorique
 
 **Achat de Rivens** — Dans Rivens dévoilés, la colonne Note indique la performance de D à S++ au rang annoncé. Sélectionne une offre pour voir la raison d’une note absente. La comparaison utilise les annonces à prix fixe chargées pour cette arme, avant filtrage local. Les données de l’annonce évaluée et tes propres offres sont exclues des références. La lettre reste privée quand tu copies le message au vendeur.
 
-**Performance Riven · 19.0.5** — Dans Fissures et outils → Rivens, indique l’arme et vérifie le rang commun (8 par défaut). Colle les valeurs signées à raison d’un effet par ligne, par exemple « +120 % Chance critique ». La mention « Rang 5 » sur sa propre ligne remplace le rang commun pour cette colonne. Compare les bonus ou estime les prix pour voir les lettres côte à côte. Dans l’assistant de vente, la note apparaît dans l’aperçu et avant confirmation. Les offres personnelles sont exclues. Une lecture ambiguë ou des données insuffisantes peuvent empêcher la notation.
+**Performance Riven · 19.0.6** — Dans Fissures et outils → Rivens, indique l’arme et vérifie le rang commun (8 par défaut). Colle les valeurs signées à raison d’un effet par ligne, par exemple « +120 % Chance critique ». La mention « Rang 5 » sur sa propre ligne remplace le rang commun pour cette colonne. Compare les bonus ou estime les prix pour voir les lettres côte à côte. Dans l’assistant de vente, la note apparaît dans l’aperçu et avant confirmation. Les offres personnelles sont exclues. Une lecture ambiguë ou des données insuffisantes peuvent empêcher la notation.
 
 ## Prise en main de la V19
 
@@ -101,7 +107,7 @@ Le réglage Économie de ressources existant limite aussi le cache d’images et
 
 ## Démarrage
 
-Avec une installation déjà reliée au canal officiel, ferme WMA et rouvre-le normalement, avec Internet. L’écran de progression précède le lancement. Le numéro 19.0.5 apparaît dans le menu. Pour une première installation, extrais le ZIP entier, garde les sous-dossiers et ouvre Warframe.pyw. Conserve une sauvegarde de tes données avant de changer de version.
+Avec une installation déjà reliée au canal officiel, ferme WMA et rouvre-le normalement, avec Internet. L’écran de progression précède le lancement. Le numéro 19.0.6 apparaît dans le menu. Pour une première installation, extrais le ZIP entier, garde les sous-dossiers et ouvre Warframe.pyw. Conserve une sauvegarde de tes données avant de changer de version.
 
 | Raccourci | Fonction |
 | --- | --- |
