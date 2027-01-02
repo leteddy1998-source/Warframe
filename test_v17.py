@@ -733,4 +733,45 @@ class Evolution(unittest.TestCase):
         h=M.History(path);self.addCleanup(h.db.close)
         self.assertEqual(h.profit_entries('test')[0][1:4],('Lex',1,-90))
         self.assertEqual(h.trade_status('test',M.trade_today())[2],1)
+    def test_preload_sql197(self):
+        a=self.a;a.catalog=[];a.reference_db=M.PublicReferenceDB(Path(self.tmp.name)/'reference.sqlite')
+        db=a.reference_db.connect()
+        with db:db.execute("INSERT INTO game_index VALUES(?,?,?)",('local197','fr',json.dumps({'name':'Objet local 197','uniqueName':'local197','category':'Resources'})))
+        db.close()
+        callbacks=[];a.root.after=lambda delay,fn:callbacks.append(fn)
+        with patch.object(M,'wiki_build_index',wraps=M.wiki_build_index) as build,patch.object(M,'atlas_extra_images') as art:
+            M.preload197(a);M.preload197(a)
+            repo=a.atlas_repository
+            self.assertFalse(repo.ensure(a))
+            limit=time.monotonic()+15
+            while callbacks and time.monotonic()<limit:
+                time.sleep(.025);callbacks.pop(0)()
+            self.assertIsNotNone(repo.index,repo.error)
+            self.assertEqual(repo.index['game_count'],1)
+            self.assertIn('local197',repo.index['records'])
+            self.assertFalse(a.warming197)
+            self.assertFalse(repo.ensure(a))
+            self.assertEqual(build.call_count,1);art.assert_not_called();repo.close()
+    def test_safe197(self):
+        a=self.a;a.safe19=True
+        M.preload197(a)
+        self.assertFalse(hasattr(a,'atlas_repository'))
+    def test_late197(self):
+        a=self.a;a.catalog=[]
+        callbacks=[];a.root.after=lambda delay,fn:callbacks.append(fn)
+        M.preload197(a)
+        self.assertEqual(len(callbacks),1)
+        repo=a.atlas_repository
+        self.assertIsNone(repo.active)
+        repo.close();callbacks.pop()()
+        self.assertFalse(a.warming197);self.assertFalse(callbacks)
+    def test_retry197(self):
+        a=self.a;a.catalog=[{'slug':'test'}]
+        callbacks=[];a.root.after=lambda delay,fn:callbacks.append(fn)
+        with patch.object(M,'wiki_build_index',side_effect=ValueError),patch.object(M.threading,'Thread',side_effect=lambda **kw:NS(start=kw['target'])):
+            M.preload197(a);callbacks.pop()()
+            repo=a.atlas_repository
+            self.assertTrue(repo.error);self.assertIsNone(repo.index)
+            self.assertGreater(repo.retry_at,time.monotonic())
+            repo.close()
 if __name__=='__main__':unittest.main(verbosity=2)
