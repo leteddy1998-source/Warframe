@@ -627,4 +627,32 @@ class Evolution(unittest.TestCase):
             M.q_dispatch(h,token,'prix lex')
             self.assertFalse(h.qwaiting);self.assertTrue(p.qfinished)
             self.assertIn('12 PL',q.history[-1][1]);q.ensure.assert_not_called()
+    def boot194(self,approved=False,paused=False,mode='Auto',fail=False):
+        home=Path(self.tmp.name)
+        q=M.QLocal(home,home);q.mode=mode;q.approved=approved;q.cuda=False;q.semantic=False;q.wheel=None
+        q.missing=lambda:[];q.auto194=not paused
+        a=NS(qengine=q);calls=[]
+        def fetch(n,p,stop,note):
+            calls.append(n)
+            self.assertTrue(q.downloading194)
+            if fail:raise InterruptedError
+            p.write_bytes(b'abc')
+        with patch.object(M,'q_pack',return_value=None),patch.object(M,'q_fetch',side_effect=fetch),patch.dict(M.QFILES,{M.QLITE:(3,'')}),patch.object(M.threading,'Thread',side_effect=lambda **kw:NS(start=kw['target'])):
+            M.q_boot(a);M.q_boot(a) if not fail else None
+        self.assertFalse(q.busy)
+        return calls,q
+    def test_auto194(self):
+        calls,q=self.boot194()
+        self.assertEqual(calls,[M.QLITE]);self.assertTrue(q.light193)
+        self.assertTrue(M.QLocal(q.home,q.home).light193)
+    def test_approved194(self):
+        calls,q=self.boot194(approved=True)
+        self.assertEqual(calls,[M.QLITE]);self.assertTrue(q.light193)
+    def test_off194(self):
+        self.assertFalse(self.boot194(paused=True)[0])
+        self.assertFalse(self.boot194(mode='Atlas seul')[0])
+    def test_interrupt194(self):
+        calls,q=self.boot194(fail=True)
+        self.assertFalse(q.light193);self.assertFalse(q.downloading194)
+        self.assertEqual(self.boot194()[0],[M.QLITE])
 if __name__=='__main__':unittest.main(verbosity=2)
