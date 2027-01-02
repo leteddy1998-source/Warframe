@@ -1,4 +1,6 @@
-# Warframe Market Assistant • 18.0.0
+# Warframe Market Assistant • 18.0.1
+
+**Performance Riven · 18.0.1** — Dans Fissures et outils → Rivens, indique l’arme et vérifie le rang commun (8 par défaut). Colle les valeurs signées à raison d’un effet par ligne, par exemple « +120 % Chance critique ». La mention « Rang 5 » sur sa propre ligne remplace le rang commun pour cette colonne. Compare les bonus ou estime les prix pour voir les lettres côte à côte. Dans l’assistant de vente, la note apparaît dans l’aperçu et avant confirmation. Les offres personnelles sont exclues. Une lecture ambiguë ou des données insuffisantes peuvent empêcher la notation.
 
 Valeur des pièces et des sets, graphiques des prix, notation des Rivens et lecture complémentaire des captures.
 
@@ -10,7 +12,7 @@ Sous Windows avec Python 3.12 et Tkinter, extraire tout le ZIP dans un nouveau d
 
 **Nouveautés** • Ctrl + K ouvre la recherche globale, Ctrl + M réduit la fenêtre. Retrouve les cartes dans Mon stock → Plus, le panier dans Messages et les tendances dans Profits. Les opérations du panier clôturent de vraies annonces après confirmation. Les tests de cette version ont utilisé un Market simulé. Le rendu Windows reste à valider.
 
-## Utiliser la version 18.0.0
+## Utiliser la version 18.0.1
 
 - **Accueil** — Retrouve les gains confirmés, le stock valorisé, les prix manquants et les alertes sur tes annonces. Demande à Lumen « Que vendre pour obtenir 500 PL ? » pour préparer une sélection sans la publier.
 - **Captures** — Importe plusieurs images, vérifie les lignes en conflit et utilise le clic droit pour corriger un objet. L’historique permet d’annuler une importation.
@@ -32,7 +34,7 @@ Internet est nécessaire à chaque démarrage. WMA vérifie le catalogue signé,
 Dans Téléchargements et Maintenance, cocher les composants à installer pour estimer le volume à télécharger et l’espace restant. Les boutons d’installation restent indépendants. Les modules communs sont dédupliqués. Voir [les hypothèses](DEMARRAGE.md).
 
 Projet indépendant. Le rendu Windows et les superpositions en jeu restent à vérifier.
-SHA-256 du programme assemblé en 18.0.0
+SHA-256 du programme assemblé en 18.0.1
 
-e9c3f177a1d1a44dbb393f9c1aa3ace104d7f2c353d14a7aba9b734086b0e7fd
+4e17cbb814f85ac01e8504db8c716d74c1d7fe513dcc3d8b8bf946e01780c906
 

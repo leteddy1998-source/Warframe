@@ -3,13 +3,13 @@ import base64,hashlib,json,os,queue,subprocess,sys,tempfile,threading,tkinter as
 from tkinter import ttk,messagebox
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
-FINAL='e9c3f177a1d1a44dbb393f9c1aa3ace104d7f2c353d14a7aba9b734086b0e7fd'
+FINAL='4e17cbb814f85ac01e8504db8c716d74c1d7fe513dcc3d8b8bf946e01780c906'
 def assemble(root,report):
     parts=root/'versions'/'15.1.0'
     buf=bytearray()
     for i in range(9):
         buf.extend((parts/f'wma.part{i:02d}').read_bytes());report(i+1)
-    raw=(root/'versions'/'18.0.0'/'initial.wma').read_bytes()
+    raw=(root/'versions'/'18.0.1'/'initial.wma').read_bytes()
     data=json.loads(raw[64:]);out=bytearray()
     for block in data['blocks']:
         if isinstance(block,str):out.extend(base64.b64decode(block,validate=True))

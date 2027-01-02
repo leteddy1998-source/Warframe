@@ -368,4 +368,32 @@ class Evolution(unittest.TestCase):
         self.assertEqual(target.read_bytes(),b'a=1')
         target.with_suffix('.pyw.bak').write_bytes(b'z=3')
         with self.assertRaises(ValueError):M.restore15(target)
+    def test_compare_grade181(self):
+        rows=self.offers(range(100,107))
+        cols=[['Lex Visican','+130,5 % Chance critique','+125 % Dégâts','−15 % Zoom'],['+80% Critical chance','+90% Damage','-50% Zoom']]
+        for prices in (True,False):
+            t=M.compare181(cols,dict(slug='lex'),rows,8,'me','me',prices)
+            self.assertIn('Gauche  ·  S+',t)
+            self.assertIn('Droite  ·  D',t)
+        self.assertIn('Non noté',M.compare181(cols,dict(slug='lex'),rows,4,'me','me',False))
+    def test_own181(self):
+        rows=self.offers(range(100,105))
+        ref=dict(rows[0],id='ref')
+        self.assertEqual(M.performance181(ref,rows,'lex','','own'),'B')
+        self.assertIn('Non noté',M.performance181(ref,rows,'lex','','s0'))
+    def test_uncertain181(self):
+        rows=self.offers(range(100,107))
+        self.assertIsNone(M.parse181(['+11% Dégâts','+55% inconnu'],'lex',8,rows))
+        self.assertIsNone(M.parse181(['+11% Dégâts','+55% Dégâts'],'lex',8,rows))
+        self.assertEqual(M.parse181(['Rang 3','+11% Dégâts','+55% Chance critique'],'lex',8,rows)['rank'],3)
+    def test_sale181(self):
+        w=Mock(estimate_value=None,busy=False,estimate_auto_apply=True)
+        w.draft.return_value=dict(item=dict(name='Visican',mod_rank=8,mastery_level=10,re_rolls=1))
+        w.weapon=dict(slug='lex')
+        M.RivenPublishDialog.next_step(w)
+        w.estimate.assert_called_once();w.show_step.assert_called_with(2)
+        self.assertFalse(w.estimate_auto_apply);w.price.set.assert_not_called();w.submit.assert_not_called()
+        w.estimate_value=120
+        M.RivenPublishDialog.next_step(w)
+        w.estimate.assert_called_once()
 if __name__=='__main__':unittest.main(verbosity=2)

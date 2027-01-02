@@ -1,4 +1,6 @@
-# WMA 18.0.0 • Lumen Intelligence
+# WMA 18.0.1 • Lumen Intelligence
+
+**Performance Riven · 18.0.1** — Dans Fissures et outils → Rivens, indique l’arme et vérifie le rang commun (8 par défaut). Colle les valeurs signées à raison d’un effet par ligne, par exemple « +120 % Chance critique ». La mention « Rang 5 » sur sa propre ligne remplace le rang commun pour cette colonne. Compare les bonus ou estime les prix pour voir les lettres côte à côte. Dans l’assistant de vente, la note apparaît dans l’aperçu et avant confirmation. Les offres personnelles sont exclues. Une lecture ambiguë ou des données insuffisantes peuvent empêcher la notation.
 
 ## Prise en main de la V18
 
@@ -28,7 +30,7 @@ Le réglage Économie de ressources existant limite aussi le cache d’images et
 
 ## Démarrage
 
-Avec une installation déjà reliée au canal officiel, ferme WMA et rouvre-le normalement, avec Internet. L’écran de progression précède le lancement. Le numéro 18.0.0 apparaît dans le menu. Pour une première installation, extrais le ZIP entier, garde les sous-dossiers et ouvre Warframe.pyw. Conserve une sauvegarde de tes données avant de changer de version.
+Avec une installation déjà reliée au canal officiel, ferme WMA et rouvre-le normalement, avec Internet. L’écran de progression précède le lancement. Le numéro 18.0.1 apparaît dans le menu. Pour une première installation, extrais le ZIP entier, garde les sous-dossiers et ouvre Warframe.pyw. Conserve une sauvegarde de tes données avant de changer de version.
 
 | Raccourci | Fonction |
 | --- | --- |
