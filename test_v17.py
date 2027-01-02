@@ -396,4 +396,38 @@ class Evolution(unittest.TestCase):
         w.estimate_value=120
         M.RivenPublishDialog.next_step(w)
         w.estimate.assert_called_once()
+    def test_buyer182(self):
+        import random
+        rng=random.Random(18)
+        rows=self.offers(range(100,190))
+        for i,r in enumerate(rows):
+            r.update(seller_id='s'+str(i%16),rank=7+i%3%2,attributes=[('critical_chance',rng.randint(80,115),True),('damage',rng.randint(90,130),True),('zoom',-rng.randint(25,34),False)])
+        rows[0]['direct']=False
+        grades=M.buyer182(rows,'lex','user','s3')
+        pool=[r for r,_ in M.riven_estimate_eligible(rows,'lex','user','s3')]
+        self.assertNotEqual(grades['0'][0],'—')
+        for r in rows:self.assertEqual(grades[r['id']][0],M.grade18(r,pool)[0] or '—')
+    def test_limits182(self):
+        rows=self.offers(range(100,105))
+        self.assertEqual(M.buyer182(rows,'lex','','own')['0'][0],'—')
+        rows=self.offers(range(100,106))
+        self.assertEqual(M.buyer182(rows,'lex','','own')['0'][0],'B')
+        rows[1]['private']=True
+        self.assertEqual(M.buyer182(rows,'lex','','own')['0'][0],'—')
+    def test_purchase_table182(self):
+        a=self.a;rows=self.offers(range(100,106))
+        for r in rows:r.update(name='Lex Visican',status='online',seller=r['seller_id'],mastery=10)
+        a.riven_rows=rows;a.riven_weapon={'slug':'lex'};a.riven_snapshot=True
+        a.visible_riven_rows=lambda:rows[:1];a.riven_summary=Mock();a.riven_attrs=Mock();a.riven_pages=Mock()
+        a.render_riven_offers()
+        self.assertEqual(a.riven_pages.call_args.args[0][0][1][1],'B')
+        self.assertIn('Performance B',M.buyer_note182(a,rows[0]))
+    def test_clipboard182(self):
+        a=self.a;a.riven_snapshot=False;a.sound=Mock()
+        a.selected_riven_row=lambda:{'id':'x','rank':8}
+        a.buyer_grades182={'x':('S+','')}
+        with patch.object(M,'riven_contact_message',return_value='/w test'):
+            a.copy_riven_buy()
+        a.root.clipboard_append.assert_called_once_with('/w test')
+        self.assertIn('S+',a.status.set.call_args.args[0])
 if __name__=='__main__':unittest.main(verbosity=2)
