@@ -176,6 +176,11 @@ class Evolution(unittest.TestCase):
             v.stock_image165(True)
         self.assertEqual(a.fusion.accepted['a'][0],5)
     def test_panels(self):
+        for width,height in [(1024,640),(1920,1080)]:
+            with self.subTest(width=width):self.panels18(width,height)
+    def panels18(self,width,height):
+        self.a.root.winfo_width.return_value=self.a.root.winfo_screenwidth.return_value=width
+        self.a.root.winfo_height.return_value=height
         a=self.a;a.root.grab_current.return_value=None
         a.atlas_repository=NS(index={'records':{'a':dict(category='Ressources',name='Forma'),'b':dict(category='Armes',name='Paris')}})
         a.wf_journal=Mock();a.wf_journal.valid.return_value=False
@@ -184,7 +189,13 @@ class Evolution(unittest.TestCase):
         with patch.object(M,'tk') as tk,patch.object(M,'ttk'),patch.object(M,'menu166'):
             tk.StringVar.return_value.get.return_value='';tk.BooleanVar.return_value.get.return_value=False
             for fn in (M.money17,M.gallery17,M.timeline17,M.search17,M.past17,M.preference17):
-                fn(a);self.assertIsNotNone(a.panel17);a.panel17.close()
+                fn(a);self.assertIsNotNone(a.panel17)
+                if fn==M.gallery17:
+                    cols=a.panel17.body.columnconfigure.call_args_list[-3:]
+                    self.assertEqual(sum(call.kwargs['weight'] for call in cols),2 if width<1140 else 3)
+                    rows=a.panel17.body.rowconfigure.call_args_list[-2:]
+                    self.assertEqual(sum(call.kwargs['weight'] for call in rows),1 if height<680 else 2)
+                a.panel17.close()
             M.search17(a,'Maîtrise');M.search17(a,'Ressources')
             a.panel17.close()
     def test_daily_counter(self):
@@ -290,4 +301,71 @@ class Evolution(unittest.TestCase):
         rows=self.offers([100,110,120])
         for r in rows:r['attributes']=[('fire_rate',90,True)]
         self.assertIsNone(self.estimate(rows)['suggest'])
+    def test_vote18(self):
+        for tie,extra,expected in [([1,2],2,2),([1,2],3,0),([7,7],9,0),([0,2],2,2)]:
+            out=M.vote18([{'a':n} for n in tie],{'a':extra})
+            self.assertEqual(M.merge170(out)[0]['a'],expected)
+    def test_rank18(self):
+        self.assertEqual([M.rank18([90,90,25,None],n) for n in (90,25,None)],['N° 1','N° 3','Non coté'])
+    def test_liquid18(self):
+        s=dict(suggest=22,observed18=list('abcdef'))
+        self.assertIn('40%',M.liquidity18(s,list('abcgh')))
+        self.assertIn('indéterminée',M.liquidity18({},[]))
+    def test_grade18(self):
+        rows=self.offers(range(101,108));ref=dict(rows[0],id='ref',attributes=[('critical_chance',120,True),('damage',143,True),('zoom',-19,False)])
+        self.assertEqual(M.grade18(ref,rows)[0],'S+')
+        self.assertFalse(M.grade18(ref,rows[:4])[0])
+        self.assertFalse(M.grade18(dict(ref,weapon='other'),rows)[0])
+        self.assertFalse(M.grade18(ref,rows[:1]*9)[0])
+        self.assertEqual(M.grade18(rows[0],rows)[0],'B')
+    def test_scenarios18(self):
+        s=self.estimate(self.offers(range(100,109)))
+        self.assertIn('Équilibré 104',M.outlook18(s))
+        self.assertEqual(M.outlook18(dict(s,suggest=None)),'')
+    def test_batch18(self):
+        self.assertIn('24 → 30 PL (+6 PL)',M.batch18([(order('a'),10),(dict(order('b'),type='buy'),1)]))
+    def test_sets18(self):
+        v=self.a.vision;v.sets={'a_set':{'a':3,'b':2}}
+        self.assertEqual(M.finish18(v,'a'),'a_set')
+        self.assertIsNone(M.finish18(v,'b'))
+        self.a.fusion.seen={'b':[4,0]}
+        self.assertIsNone(M.finish18(v,'a'))
+        self.assertEqual(M.roots18({'lex_prime_blueprint':2},{'lex_prime_set','m_prime_set'}),{'lex_prime_set'})
+    def test_natural18(self):
+        for q,o in [('combien vaut mon stock',('value','')),('Montre-moi mes Prime qui ne sont pas en vente',('free','prime')),('mon stok',('page','Stock')),('Fissurres',('tools',0)),('Lex Prime',('search','Lex Prime'))]:
+            self.assertEqual(M.destination177(q),o)
+    def test_graph18(self):
+        a=self.a;v=a.vision;M.quotes16(a)
+        M.savequote16(v,v.key(),'a',dict(mean=50))
+        M.savequote16(v,v.key(),'a',dict(mean=70))
+        M.savequote16(v,'other','a',dict(mean=42))
+        self.assertEqual([v for t,v in M.trend18(a,'a')],[70])
+    def test_eco18(self):
+        from collections import OrderedDict
+        cache=OrderedDict((i,i) for i in range(220))
+        app=NS(cpu156=NS(playing=True,pressure=False),thumbs=NS(cache=cache,riven_cache={},fallback_cache={},visible_keys={219}))
+        M.eco18(app);self.assertLessEqual(len(cache),180);self.assertIn(219,cache)
+    def test_dashboard18(self):
+        a=self.a;M.quotes16(a)['a']=(time.monotonic(),dict(mean=15))
+        p=Mock();p.valid.return_value=True;p.table.return_value.insert.side_effect=['a','b']
+        with patch.object(M,'Panel17',return_value=p),patch.object(M,'chart18'),patch.object(a,'label',Mock()):
+            M.portfolio18(a)
+        self.assertIn('30.0 PL sur 1/2',p.info.config.call_args.kwargs['text'])
+        self.assertEqual(p.table.return_value.insert.call_count,2)
+    def test_ocr18(self):
+        if not M.tesspath18():self.skipTest('Tesseract absent')
+        from PIL import Image,ImageDraw,ImageFont
+        font=Path('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
+        if not font.exists():self.skipTest('Police absente')
+        im=Image.new('RGB',(800,240),'white');d=ImageDraw.Draw(im);b=io.BytesIO()
+        for i,t in enumerate(('Inventaire','Objet Fictif x 4','Autre Objet x 7')):d.text((40,24+i*70),t,font=ImageFont.truetype(str(font),36),fill='black')
+        im.save(b,'PNG');rows=M.tess18(b.getvalue())
+        self.assertEqual(M.origin_inventory(rows,{'objetfictif':'a','autreobjet':'b'}),{'a':4,'b':7})
+    def test_safeguard18(self):
+        target=Path(self.tmp.name)/'wma.pyw'
+        target.write_bytes(b'a=1')
+        M.replace15(target,b'a=1',b'b=2');M.restore15(target)
+        self.assertEqual(target.read_bytes(),b'a=1')
+        target.with_suffix('.pyw.bak').write_bytes(b'z=3')
+        with self.assertRaises(ValueError):M.restore15(target)
 if __name__=='__main__':unittest.main(verbosity=2)

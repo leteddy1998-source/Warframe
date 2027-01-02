@@ -1,20 +1,16 @@
-# Warframe Market Assistant • 17.0.1
+# Warframe Market Assistant • 18.0.0
 
-## Changements de la 17.0.1
-
-- Les estimations de Rivens et les propositions de vente utilisent une médiane pondérée des offres comparables. Chaque vendeur compte une fois. Le prix reste à saisir si moins de trois vendeurs identifiés sont retenus, si les effets correspondent trop peu ou si les prix sont trop dispersés. Ces montants proviennent des annonces et ne garantissent pas une vente.
-- Atlas s’ouvre sur une barre unique. Saisis « Mon stock », « Mes annonces », « Fissures » ou un nom d’objet puis appuie sur Entrée. Wiki FR se trouve sous Fissures et outils. Le menu Marché affiche Acheteur et Vendeur.
-- Le compteur local tient compte des ventes confirmées depuis minuit UTC. Un panier validé ensemble compte pour un échange. Pour les échanges réalisés hors de WMA, utilise Profits → Ajuster.
+Valeur des pièces et des sets, graphiques des prix, notation des Rivens et lecture complémentaire des captures.
 
 [Télécharger le ZIP complet](https://github.com/leteddy1998-source/Warframe/archive/refs/heads/main.zip)
 
 Sous Windows avec Python 3.12 et Tkinter, extraire tout le ZIP dans un nouveau dossier accessible en écriture et double-cliquer sur **Warframe.pyw**. Ce seul fichier à ouvrir assemble la version locale au premier démarrage. Ne pas télécharger le lanceur GitHub isolément.
 
-[Guide V17 • Lumen Evolution](GUIDE_V17.md)
+[Guide V18 • Lumen Intelligence](GUIDE_V18.md)
 
 **Nouveautés** • Ctrl + K ouvre la recherche globale, Ctrl + M réduit la fenêtre. Retrouve les cartes dans Mon stock → Plus, le panier dans Messages et les tendances dans Profits. Les opérations du panier clôturent de vraies annonces après confirmation. Les tests de cette version ont utilisé un Market simulé. Le rendu Windows reste à valider.
 
-## Utiliser la version 17.0.1
+## Utiliser la version 18.0.0
 
 - **Accueil** — Retrouve les gains confirmés, le stock valorisé, les prix manquants et les alertes sur tes annonces. Demande à Lumen « Que vendre pour obtenir 500 PL ? » pour préparer une sélection sans la publier.
 - **Captures** — Importe plusieurs images, vérifie les lignes en conflit et utilise le clic droit pour corriger un objet. L’historique permet d’annuler une importation.
@@ -36,7 +32,7 @@ Internet est nécessaire à chaque démarrage. WMA vérifie le catalogue signé,
 Dans Téléchargements et Maintenance, cocher les composants à installer pour estimer le volume à télécharger et l’espace restant. Les boutons d’installation restent indépendants. Les modules communs sont dédupliqués. Voir [les hypothèses](DEMARRAGE.md).
 
 Projet indépendant. Le rendu Windows et les superpositions en jeu restent à vérifier.
-SHA-256 du programme assemblé en 17.0.1
+SHA-256 du programme assemblé en 18.0.0
 
-0166517c6d27c5c12efe069113c4a93e9b6810c52c633508a039c6b25134db36
+e9c3f177a1d1a44dbb393f9c1aa3ace104d7f2c353d14a7aba9b734086b0e7fd
 
